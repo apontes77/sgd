@@ -66,7 +66,7 @@ Um adolescente pertence a um único discipulado por vez, mas transferências e i
 
 **Status:** Implementada.
 
-Adolescentes sem participação por três meses tornam-se inativos, sem perda de histórico. Inativação e transferência são mudanças de estado ou vínculo; não são exclusões físicas dos registros históricos.
+A inativação de adolescente é manual e não apaga o histórico. Inativação e transferência são mudanças de estado ou vínculo; não são exclusões físicas dos registros históricos.
 
 ## 3. Arquitetura e contratos
 

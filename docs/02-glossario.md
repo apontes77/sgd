@@ -70,7 +70,7 @@ Quantidade de pessoas presentes em um encontro sem vínculo cadastrado ao discip
 
 ## Inativação
 
-Situação de um adolescente sem participação por período superior a três meses (`ativo=false`). Independente da categoria (incluindo Discípulo GOE). A inativação automática (RN019) preserva o cadastro e o histórico; não é exclusão física nem anonimização.
+Situação de um adolescente cujo cadastro foi desativado manualmente (`ativo=false`). Independente da categoria (incluindo Discípulo GOE). O histórico de frequência e o vínculo são preservados; inativos não entram na listagem nem na chamada padrão. Não é exclusão física nem anonimização.
 
 ## Anonimização
 

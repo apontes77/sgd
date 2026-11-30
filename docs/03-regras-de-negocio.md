@@ -69,7 +69,7 @@ RN050 - Gerentes podem cadastrar, atualizar, inativar e transferir adolescentes 
 
 RN018 - O histórico de adolescentes inativados deve ser preservado.
 
-RN019 - Um adolescente ativo torna-se inativado após três meses sem participação. O job `InativacaoAdolescenteJob` roda diariamente às 03:15 `America/Sao_Paulo` e marca `ativo=false` quando `criado_em` é anterior a três meses (início do dia no fuso) e não há frequência `PRESENTE` em encontro com `data` nesse intervalo. Independe da categoria; não apaga vínculos nem histórico de frequência.
+RN019 - A inativação de adolescente é exclusivamente manual (discipulador, co-líder, gerente ou ADMIN no respectivo escopo). Ausência ou tempo sem participação não inativam o cadastro automaticamente.
 
 RN062 - Somente `ADMIN` pode anonimizar dados pessoais (`DELETE /adolescentes/{id}/dados-pessoais`). A operação mascara o nome para `Adolescente anonimizado`, zera telefone, Instagram, estrutura e motivo de afastamento, redefine a categoria para `DISCIPULO`, marca `ativo=false` e grava `anonimizado_em`. Preserva id, data de nascimento, consentimento, vínculos e frequências. Se existir ficha de família, todos os campos voltam para “Não consta”. Gera auditoria `ANONIMIZACAO_DADOS_PESSOAIS`. A ação é irreversível na aplicação.
 
