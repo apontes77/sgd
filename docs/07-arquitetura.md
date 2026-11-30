@@ -51,7 +51,7 @@ Pacote-por-domínio em `br.com.sgd`:
 - `config`
 - `exception`
 - `familia` (ficha 1:1 do adolescente)
-- `frequencia` (encontros, chamada, prazo de lançamento, jobs de fechamento e inativação)
+- `frequencia` (encontros, chamada, prazo de lançamento, job de fechamento)
 - `health`
 - `lideranca` (`/chamadas-lideranca` — presença de discipuladores/co-líderes)
 - `observability`
@@ -76,11 +76,9 @@ flowchart LR
   API --> Painel[painel]
   API --> Rel[relatorio]
   Freq --> JobFecha[FechamentoFrequenciaJob]
-  Freq --> JobInat[InativacaoAdolescenteJob]
   Freq --> Adol
   Adol --> GoeBoot[AfastamentoGoeAutomatico]
   JobFecha --> DB[(PostgreSQL)]
-  JobInat --> DB
   Freq --> DB
   Lid --> DB
   Painel --> DB
@@ -91,9 +89,9 @@ flowchart LR
 - **Prazo de lançamento**: sexta-feira lançável até domingo 23:59:59 `America/Sao_Paulo` para líder/co-líder em discipulado padrão; admin ignora o prazo. Discipulados de formação não têm esse prazo.
 - **Janela da chamada**: primeiro `PUT .../frequencias` grava `chamadaSalvaEm`; depois disso, líderes têm 3 horas; admin sempre pode.
 - **Fechamento automático**: após o prazo, `FechamentoFrequenciaJob` (cron `0 20 3 * * *`, `America/Sao_Paulo`) marca sexta sem chamada de discipulado padrão como `NAO_REALIZADO` com justificativa padrão e `fechamentoAutomatico=true`. ADMIN pode reverter e preencher a chamada sem limpar o flag; só ADMIN exclui o encontro (`DELETE /encontros/{id}`). Formação não entra no job.
-- **Inativação**: RN019 — somente manual no escopo do líder/gerente/ADMIN; ausência não altera `ativo` automaticamente.
+- **Inativação**: RN019 — somente manual no escopo do líder/gerente/ADMIN; ausência não altera `ativo` automaticamente. A migração `V24__reativar_adolescentes.sql` reativou cadastros que o job antigo havia marcado como inativos.
 - **Afastamento GOE**: após salvar a chamada, `ChamadaService` avalia ausentes elegíveis (`AdolescenteService.afastarParaGoeSeElegivel`). Na subida, `AfastamentoGoeAutomatico` (`ApplicationRunner`) aplica o mesmo critério a quem já cumpre quatro faltas em seis semanas nos grupos regulares (RN043).
-- **Anonimização LGPD**: `DELETE /adolescentes/{id}/dados-pessoais` (ADMIN) mascara dados pessoais e a ficha de família, preservando frequências (RN062 / UC013).
+- **Anonimização LGPD**: `DELETE /adolescentes/{id}/dados-pessoais` (ADMIN) mascara dados pessoais e a ficha de família, preservando frequências (RN062 / UC013). O `PATCH` do adolescente não bloqueia por `anonimizado_em`.
 - **Observação do encontro**: campo opcional atualizado via `PATCH /encontros/{id}` (não entra no `POST` de criação).
 - **Chamada de liderança**: ADMIN salva presença parcial por discipulado regular (`PUT /chamadas-lideranca`); conflito de pessoa já lançada no dia exige `confirmarAtualizacao` (RN055–RN057). Formação fica fora da grade.
 - **Desempenho dos discipulados**: `GET /painel/desempenho-discipulados` agrega presença mensal (encontros `REALIZADO`) e tamanho do grupo por vínculo vigente; só regulares; ADMIN global / GERENTE na gerência (RN061). Sem tabelas próprias — lê `encontros`, `frequencias` e `vinculos_adolescente_discipulado`.
@@ -101,9 +99,11 @@ flowchart LR
 
 ## Estrutura Frontend
 
+Rotas autenticadas: `/app/{seção}` (`app/appNavigation.ts`). Mapa de menu por perfil: [06-wireframes.md](06-wireframes.md).
+
 Organização por feature em `frontend/src`:
 
-- `app/` — shell (`App`, `AuthenticatedApp`, `theme`, `main`)
+- `app/` — shell (`App`, `AuthenticatedApp`, `theme`, `main`, navegação)
 - `shared/` — HTTP client, tipos, charts e UI (`DiscipuladoLiderancaInfo`, etc.)
 - `features/` — módulos de domínio:
   - `auth`
@@ -118,6 +118,13 @@ Organização por feature em `frontend/src`:
 - `test/` — setup do Vitest
 
 Imports entre pastas usam o alias `@/*`.
+
+### Sessão e armazenamento no navegador
+
+- Tokens: `shared/api/httpClient.ts` persiste `sgd.access-token` e `sgd.refresh-token` em `localStorage` (sobrevive a fechar a aba; necessário em Safari/iOS). Valores antigos em `sessionStorage` são migrados na leitura e removidos.
+- Renovação: em resposta `401`, o client chama `POST /autenticacao/atualizar-token` uma vez; se falhar, dispara `sgd:session-expired` e limpa ambos os storages.
+- Preferências locais (não são credenciais): `sgd:sidebar-collapsed`, `sgd:color-mode`.
+- Base da API no bundle: `VITE_API_ORIGIN` → `buildApiBaseUrl` → `{origin}/api/v1`. Em Compose/produção o frontend estático aponta para a origem pública da API.
 
 ### Dashboards
 
