@@ -51,7 +51,7 @@ Rotas (todas sob `/api/v1`):
 - `GET /autenticacao/eu` — usuário autenticado
 - `/usuarios/**` — gestão de usuários (`ADMIN`)
 
-Durações padrão (`application.yml`): access token `JWT_ACCESS_TOKEN_MINUTES=15`, refresh `JWT_REFRESH_TOKEN_DAYS=7`, redefinição `PASSWORD_RESET_MINUTES=60`.
+Durações padrão (`application.yml`, espelhadas em `.env.example`): access token `JWT_ACCESS_TOKEN_MINUTES=15`, refresh `JWT_REFRESH_TOKEN_DAYS=7`, redefinição `PASSWORD_RESET_MINUTES=60`. `CORS_ALLOWED_ORIGIN` deve ser a origem exata do frontend.
 
 No navegador, access/refresh ficam em `localStorage` (`sgd.access-token`, `sgd.refresh-token`). Tokens legados em `sessionStorage` são migrados na leitura. Em `401`, o client tenta um refresh; se falhar, limpa a sessão. Preferências de UI usam `sgd:sidebar-collapsed` e `sgd:color-mode` (também em `localStorage`).
 
