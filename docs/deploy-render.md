@@ -64,9 +64,10 @@ No Compose local o `backend` tem `mem_limit: 768m` e `JAVA_TOOL_OPTIONS=-XX:MaxR
 
 ## Banco, migrações e restauração
 
-- Mantenha `numInstances: 1`: o job `@Scheduled` atual executa em cada instância.
+- Mantenha `numInstances: 1`: o job `@Scheduled` (`FechamentoFrequenciaJob`) executa em cada instância.
 - Para escalar a API, mova o job para um Render Cron Job ou adicione trava distribuída antes de aumentar `numInstances`.
 - Use migrações Flyway no padrão expand/contract. Uma versão não deve remover uma coluna ainda usada pela versão anterior.
+- `V24__reativar_adolescentes.sql` reativou todos os adolescentes com `ativo=false` (incluindo os desligados pelo antigo job de inativação por ausência); após essa versão, só inativação manual (RN019).
 - Antes de uma migração destrutiva, gere uma exportação lógica manual.
 - Trimestralmente, restaure o PITR em um banco novo, execute os testes de fumaça contra a cópia e registre RPO, RTO e resultado.
 - Não exclua o banco original antes de validar completamente uma restauração.
