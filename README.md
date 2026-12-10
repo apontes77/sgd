@@ -12,7 +12,7 @@ Monorepo do SGD: API Java/Spring, frontend React e documentação em `docs/`.
 
 ## Executar com Docker
 
-1. Copie `.env.example` para `.env` e altere `POSTGRES_PASSWORD`, `JWT_SECRET` e as credenciais do admin inicial.
+1. Copie `.env.example` para `.env` e altere `POSTGRES_PASSWORD`, `JWT_SECRET` e as credenciais do admin inicial. Variáveis opcionais (`JWT_*`, `CORS_ALLOWED_ORIGIN`) estão documentadas no exemplo; o `compose.yaml` repassa sobretudo `JWT_SECRET` — sem override, vigoram os defaults de `application.yml` / `application-docker.yml`.
 2. Execute `docker compose up --build` na raiz do repositório.
 3. Interface: `http://localhost:5173`. Saúde da API: `http://localhost:8080/api/health`.
 
@@ -107,11 +107,11 @@ Atalho do monorepo (quando disponível no ambiente do agent): `bash .cursor/skil
 | Listagem de famílias “some” com vários filtros | Filtros de `GET /familias` combinam em AND (UC012) | Remova um filtro por vez; `tipoDesafio` é um valor por request |
 | Adolescente “desaparece” da listagem ativa | Cadastro com `ativo=false` (inativação manual, RN019) | Filtre inativos ou reative via `PATCH`; ausência não inativa sozinha |
 | “Excluir dados” ausente / `403` | Só ADMIN anonimiza (RN062) | Use conta ADMIN; ação some se já `anonimizado` |
-| “Transferir” não aparece em Adolescentes | UI deixa `podeTransferir` desligado para todos | Esperado hoje; API `POST .../vinculos` segue RN029 |
+| “Transferir” não aparece em Adolescentes | `AdolescentManagement` usa `podeTransferir=false` (prop não passada em `AuthenticatedApp`) | Esperado hoje; API `POST .../vinculos` segue RN029 |
 | Login Google/Microsoft ausente | OAuth sem rotas HTTP / botões não montados | Esperado (RN025–027 parciais); use e-mail/senha |
 | Painel do gerente vazio / `404` | Gerência inativa ou mais de uma ativa | Ative exatamente uma gerência para o usuário |
 | Seed/carga remota recusada | Falta `--allow-remote` ou URL sem HTTPS | Siga `scripts/data/README.md` |
-| Sessão some ao fechar a aba | Tokens estão em `localStorage`, não em cookie | Esperado; limpe as chaves `sgd.*` para forçar logout local |
+| Sessão persiste ao fechar a aba | Tokens em `localStorage` (`sgd.access-token`, `sgd.refresh-token`), não cookie | Esperado até refresh expirar (7 dias), logout ou `401` sem refresh válido; limpe `sgd.*` para forçar logout local |
 | `401` em loop / logout inesperado | Refresh expirado/revogado (7 dias) ou logout em outro dispositivo | Faça login de novo; refresh é rotacionado a cada renovação |
 | CORS bloqueia o frontend | `CORS_ALLOWED_ORIGIN` difere da origem exata | Use a origem HTTPS/HTTP completa (sem curinga) |
 | `/api/health` UP mas readiness DOWN | Health simples não consulta o Postgres | Use `/actuator/health/readiness` |

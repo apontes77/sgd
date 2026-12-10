@@ -52,7 +52,7 @@ O backend é a autoridade sobre o acesso aos dados:
 - administradores acessam o escopo global;
 - gerentes acessam as gerências e os discipulados sob sua responsabilidade;
 - discipuladores e co-líderes acessam somente o grupo que lideram;
-- somente administradores transferem adolescentes entre discipulados.
+- transferência de adolescentes (`POST /adolescentes/{id}/vinculos`) segue RN029: `ADMIN` (global), `GERENTE` (origem e destino na mesma gerência) ou liderança com `exigirAlteracao` em origem e destino; a UI atual não expõe a ação (`podeTransferir` em default).
 
 Ocultar uma ação no frontend é apenas uma medida de experiência do usuário e não substitui a autorização no backend.
 

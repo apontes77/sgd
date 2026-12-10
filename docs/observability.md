@@ -12,12 +12,13 @@ O backend não usa OpenTelemetry nesta versão. A correlação de erros nas resp
 
 Em produção (Render): métricas de memória/restarts e logs do serviço no painel. A API roda com **uma** instância — jobs `@Scheduled` executam em cada réplica.
 
-## Jobs agendados (`America/Sao_Paulo`)
+## Jobs agendados e automações (`America/Sao_Paulo`)
 
-| Job | Cron | Efeito |
+| Componente | Quando roda | Efeito |
 | --- | --- | --- |
-| `FechamentoFrequenciaJob` | `0 20 3 * * *` (03:20) | RN047 — sextas de discipulado **padrão** sem chamada viram `NAO_REALIZADO` com `fechamentoAutomatico` |
-| `AfastamentoGoeAutomatico` | na subida (`ApplicationRunner`) | RN043 — aplica afastamento GOE a quem já cumpre o critério nos grupos regulares |
+| `FechamentoFrequenciaJob` | Cron `0 20 3 * * *` (03:20) | RN047 — sextas de discipulado **padrão** sem chamada viram `NAO_REALIZADO` com `fechamentoAutomatico` |
+| `AfastamentoGoeAutomatico` | Uma vez na **subida** (`ApplicationRunner`; não é `@Scheduled`) | RN043 — aplica afastamento GOE a quem já cumpre o critério nos grupos regulares |
+| GOE / promoção de visitante | Ao **salvar chamada** (`ChamadaService`) | RN043 / RN042 — mesmas regras de elegibilidade; ignoram anonimizados |
 
 Inativação de adolescente (RN019) é **manual** — não há job agendado. Formação (`emFormacao`) fica fora do fechamento automático e do afastamento GOE na chamada.
 

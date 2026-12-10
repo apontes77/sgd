@@ -47,7 +47,7 @@ Público (sem sessão): `/` (login e-mail/senha), `/esqueci-senha`, `/redefinir-
 
 Discipulador e co-líder acessam a mesma visão do próprio grupo. Usuários com papéis acumulados mantêm também seus demais painéis: gerente vê “Minha gerência” e administrador vê “Painel”.
 
-Na área de adolescentes, discipulador e co-líder visualizam somente o próprio grupo nos seletores. A ação **Transferir** não é exposta na UI para nenhum perfil hoje (`podeTransferir` permanece desligado em `AuthenticatedApp`). A ficha de família (menu Famílias e cadastro do adolescente) está disponível para todos os perfis no respectivo escopo. ADMIN vê **Excluir dados** (anonimização) enquanto `anonimizado` for falso.
+Na área de adolescentes, discipulador e co-líder visualizam somente o próprio grupo nos seletores. A ação **Transferir** não é exposta na UI para nenhum perfil hoje (`podeTransferir` permanece no default `false` em `AdolescentManagement`). A ficha de família (menu Famílias e cadastro do adolescente) está disponível para todos os perfis no respectivo escopo. ADMIN vê **Excluir dados** (anonimização) enquanto `anonimizado` for falso.
 
 ---
 

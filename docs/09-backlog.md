@@ -47,7 +47,7 @@ Legenda de status (verificado no código/UI): **feito**, **parcial**, **aberto**
 
 ### Divergências / follow-ups de produto
 
-- Transferência de adolescente: a UI **não** habilita `podeTransferir` para nenhum perfil. A API aceita `ADMIN`/`GERENTE`/`DISCIPULADOR`/`CO_LIDER` com `exigirAlteracao` em origem e destino (RN029). Decidir se a UI deve expor a ação para ADMIN/GERENTE ou se a API deve restringir líderes.
+- Transferência de adolescente: a UI **não** passa `podeTransferir` para `AdolescentManagement` (default `false`). A API aceita `ADMIN`/`GERENTE`/`DISCIPULADOR`/`CO_LIDER` com `exigirAlteracao` em origem e destino (RN029). Decidir se a UI deve expor a ação para ADMIN/GERENTE ou se a API deve restringir líderes.
 - Associação única de liderança (RN028) — **feito** no backend (`exigirLiderancaLivre`); a UI só mostra o erro da API quando há conflito legado.
 - Escopo de adolescentes para discipulador/co-líder — **feito** (seletores e API).
 
