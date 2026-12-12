@@ -62,6 +62,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [currentUser, setCurrentUser] = useState<Usuario>()
   const [checkingSession, setCheckingSession] = useState(publicView === 'login' && authApi.hasSession())
+  const [sessionExpired, setSessionExpired] = useState(false)
   const passwordRecoveryClient: PasswordRecoveryClient = {
     request: authApi.solicitarRedefinicaoSenha,
     reset: authApi.redefinirSenha,
@@ -91,6 +92,7 @@ export default function App() {
     navigatePublic('login', '', { passwordResetSuccess: true })
   }
   function clearLoginNotices() {
+    setSessionExpired(false)
     if (!passwordResetSuccess && !passwordResetRequested) return
     setPasswordResetSuccess(false)
     setPasswordResetRequested(false)
@@ -103,6 +105,8 @@ export default function App() {
     const expire = () => {
       setCurrentUser(undefined)
       setCheckingSession(false)
+      setSessionExpired(true)
+      setPublicView('login')
     }
     window.addEventListener('sgd:session-expired', expire)
     if (publicView === 'login' && authApi.hasSession())
@@ -248,7 +252,7 @@ export default function App() {
             </Typography>
           </Box>
           <Stack direction="row" spacing={4}>
-            <Feature icon={<InsightsRounded />} label="Indicadores em tempo real" />
+            <Feature icon={<InsightsRounded />} label="Registre a frequência do grupo" />
             <Feature icon={<SecurityRounded />} label="Acesso por perfil" />
           </Stack>
         </Stack>
@@ -298,6 +302,7 @@ export default function App() {
                 Entre com suas credenciais para acessar o sistema.
               </Typography>
             </Box>
+            {sessionExpired && <Alert severity="warning">Sua sessão expirou. Entre de novo.</Alert>}
             {passwordResetSuccess && <Alert severity="success">Senha redefinida com sucesso. Faça login.</Alert>}
             {passwordResetRequested && <Alert severity="success">Enviamos as instruções para o seu e-mail.</Alert>}
             {error && <Alert severity="error">{error}</Alert>}

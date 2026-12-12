@@ -63,7 +63,7 @@ describe('visão executiva', () => {
       new Response(JSON.stringify(respostaAdmin), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     )
     render(<ExecutiveDashboard escopo="admin" />)
-    expect(await screen.findByRole('heading', { name: 'Visão executiva' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Visão geral' })).toBeInTheDocument()
     expect(await screen.findByTestId('grade-executiva')).toBeInTheDocument()
     expect(await screen.findAllByTestId('grafico')).toHaveLength(6)
     expect(screen.getByText('Presença geral')).toBeInTheDocument()
