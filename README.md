@@ -73,6 +73,7 @@ O script lê `ADMIN_INITIAL_EMAIL` / `ADMIN_INITIAL_PASSWORD` (ou `SGD_ADMIN_EMA
 - CI valida backend (`mvn verify`) e frontend (lint/test/build) em push e PR.
 - Vulnerabilidades (Dependabot, CodeQL, notificações): [docs/seguranca.md](docs/seguranca.md).
 - Contrato executável: [docs/08-api.yaml](docs/08-api.yaml). Resumo: [docs/08-api.md](docs/08-api.md).
+- Auditoria somente leitura (testes, autorização, concorrência): [AUDITORIA-PROMPT.md](AUDITORIA-PROMPT.md).
 
 ## Qualidade local (espelho do CI)
 
