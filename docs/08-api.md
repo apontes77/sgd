@@ -92,7 +92,9 @@ Os acessos são cumulativos: `GERENTE + DISCIPULADOR` recebe “Minha gerência�
 | Relatórios | `/relatorios/frequencia-diaria`, `/relatorios/frequencia`, `/relatorios/frequencia/export`, `/relatorios/chamadas-lideranca`, `/relatorios/chamadas-lideranca/export`, `/relatorios/adolescentes/export` |
 | Auditoria | `/auditoria` |
 
-`GET /auditoria` (ADMIN): paginação `page`/`size`, ordenação fixa por `data_hora` descendente, filtros opcionais `entidade` e `usuarioId`. Entidades/ações frequentes no código: `USUARIO` (`LOGIN`, `LOGOUT`, `CRIACAO`, `ATUALIZACAO`, `SOLICITACAO_REDEFINICAO_SENHA`, `REDEFINICAO_SENHA`); `ENCONTRO` (`CRIAR`, `ALTERAR`, `EXCLUIR`, `FECHAMENTO_AUTOMATICO` — detalhe JSON com `operacao` `CRIAR` ou `CONVERTER`); `FREQUENCIA` (`SUBSTITUIR_CHAMADA`); `VISITANTE` (`ALTERAR`); `ADOLESCENTE` (`PROMOVER_VISITANTE`, `AFASTAR_GOE_AUTOMATICO`, `ANONIMIZACAO_DADOS_PESSOAIS`). Jobs podem gravar com `usuarioId` nulo.
+`GET /auditoria` (ADMIN, UC014): paginação `page`/`size` (`size` 1–100, padrão 20), ordenação fixa por `data_hora` descendente, filtros opcionais `entidade` e `usuarioId`. Resposta paginada (`content`, `page`, `size`, `totalElements`, `totalPages`). Cada item expõe `detalhes` como objeto: registros gravados como JSON viram mapa; texto livre (ex.: ações de `ADOLESCENTE`) aparece como `{ "texto": "..." }`.
+
+Entidades/ações no código: `USUARIO` (`LOGIN`, `LOGOUT`, `CRIACAO`, `ATUALIZACAO`, `SOLICITACAO_REDEFINICAO_SENHA`, `REDEFINICAO_SENHA`); `ENCONTRO` (`CRIAR`, `ALTERAR`, `EXCLUIR`, `FECHAMENTO_AUTOMATICO` — detalhe JSON com `operacao` `CRIAR` ou `CONVERTER`); `FREQUENCIA` (`SUBSTITUIR_CHAMADA`); `VISITANTE` (`ALTERAR`); `ADOLESCENTE` (`PROMOVER_VISITANTE`, `AFASTAR_GOE_AUTOMATICO`, `ANONIMIZACAO_DADOS_PESSOAIS`). Jobs/runners podem gravar com `usuarioId` nulo. Catálogo e lacunas (ex.: transferência sem auditoria): [05-modelo-de-dados.md](05-modelo-de-dados.md#auditoria). Sem UI dedicada.
 
 `GET /api/health` e `/actuator/health/**` são operacionais (públicos) e ficam fora deste contrato de negócio — ver [observability.md](observability.md).
 

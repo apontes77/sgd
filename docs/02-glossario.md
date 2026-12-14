@@ -75,3 +75,7 @@ Situação de um adolescente cujo cadastro foi desativado manualmente (`ativo=fa
 ## Anonimização
 
 Remoção dos dados pessoais diretos do adolescente (e da ficha de família) a pedido de exclusão, preservando o histórico agregado de frequência sob o rótulo “Adolescente anonimizado” (RN062). Somente ADMIN. Irreversível na aplicação.
+
+## Auditoria
+
+Registro append-only de eventos relevantes (`entidade`, `acao`, `detalhes`, autor opcional e instante). Consultável só por ADMIN via `GET /auditoria` (UC014). Não há tela no frontend nesta versão.
