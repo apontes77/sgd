@@ -22,7 +22,7 @@
         <spotless.version>3.12.0</spotless.version>
         <pmd.version>3.26.0</pmd.version>
         <spotbugs.version>4.8.6.6</spotbugs.version>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <jacoco.line.minimum>0.70</jacoco.line.minimum>
         <jacoco.branch.minimum>0.50</jacoco.branch.minimum>
     </properties>
