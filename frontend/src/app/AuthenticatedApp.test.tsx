@@ -95,8 +95,8 @@ describe('navegação autenticada', () => {
 
   it('oferece todos os módulos administrativos ao ADMIN', () => {
     render(<AuthenticatedApp currentUser={user(['ADMIN'])} onLogout={() => undefined} />)
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Painel' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Estrutura' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Usuários' })).toBeInTheDocument()
@@ -120,8 +120,8 @@ describe('navegação autenticada', () => {
 
   it('oferece visão executiva e painel gerencial ao GERENTE', () => {
     render(<AuthenticatedApp currentUser={user(['GERENTE'])} onLogout={() => undefined} />)
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Minha gerência' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Adolescentes' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Famílias' })).toBeInTheDocument()
@@ -133,7 +133,7 @@ describe('navegação autenticada', () => {
 
   it('mantém os painéis administrativo e gerencial para perfil combinado', () => {
     render(<AuthenticatedApp currentUser={user(['ADMIN', 'GERENTE'])} onLogout={() => undefined} />)
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Painel' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Minha gerência' })).toBeInTheDocument()
   })
@@ -231,7 +231,7 @@ describe('navegação autenticada', () => {
 
   it('soma Meu discipulado aos painéis de perfis acumulados', () => {
     render(<AuthenticatedApp currentUser={user(['ADMIN', 'GERENTE', 'DISCIPULADOR'])} onLogout={() => undefined} />)
-    expect(screen.getByRole('tab', { name: 'Visão executiva' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Visão geral' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Painel' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Minha gerência' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Meu discipulado' })).toBeInTheDocument()

@@ -22,6 +22,10 @@ Em produção (Render): métricas de memória/restarts e logs do serviço no pai
 
 Inativação de adolescente (RN019) é **manual** — não há job agendado. Formação (`emFormacao`) fica fora do fechamento automático e do afastamento GOE na chamada.
 
+## Trilha de auditoria de negócio
+
+Além dos logs da JVM, eventos de domínio ficam na tabela `auditoria` e são consultáveis por ADMIN em `GET /api/v1/auditoria` (UC014). Catálogo de entidades/ações: [05-modelo-de-dados.md](05-modelo-de-dados.md#auditoria). Em perfil `local`/`test`, o token de redefinição de senha também aparece no log da API — não use esse perfil em produção.
+
 ## Proteção de dados
 
 Não registre senhas, JWTs, refresh tokens, tokens de redefinição, cabeçalho `Authorization`, corpos completos de requisição/resposta, parâmetros SQL ou dados pessoais. Tokens de sessão no frontend ficam em `localStorage` (`sgd.access-token` / `sgd.refresh-token`) — trate dumps de browser/DevTools como material sensível.
