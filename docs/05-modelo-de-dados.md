@@ -119,8 +119,8 @@ erDiagram
         bigint usuario_id FK
         datetime data_hora
         string entidade
-        json valor_antigo
-        json valor_novo
+        string acao
+        text detalhes
     }
 
     USUARIO ||--o{ USUARIO_PERFIL : possui
@@ -154,7 +154,7 @@ erDiagram
 - `VINCULO_ADOLESCENTE_DISCIPULADO` preserva o histórico. Deve existir somente um vínculo ativo por adolescente; o vínculo do período do encontro mantém o histórico associado ao discipulado correto.
 - Cada `ADOLESCENTE` possui exatamente uma `FICHA_FAMILIA` (1:1), com dois responsáveis (ordens 1 e 2).
 - Deve haver, no máximo, um `ENCONTRO` para cada par (`discipulado_id`, `data`) e uma `FREQUENCIA` para cada par (`encontro_id`, `adolescente_id`). O status do encontro é `REALIZADO` ou `NAO_REALIZADO`; encontros não realizados exigem `justificativa` e encontros realizados mantêm esse campo nulo. `observacao` é texto livre opcional (até 500 caracteres), independente da situação. `chamada_salva_em` registra o instante do primeiro salvamento da chamada e ancora a janela de edição de três horas. `fechamento_automatico` indica que o encontro veio do job de prazo (RN047) e permanece após correção administrativa (RN052).
-- Alterações em frequência devem gerar `AUDITORIA`, com usuário responsável, data/hora e valores anterior e novo. A exclusão administrativa do encontro (RN053) também gera auditoria.
+- Eventos relevantes geram `AUDITORIA` (`entidade` + `acao` + `detalhes`). `usuario_id` pode ser nulo em automações (fechamento de prazo, GOE na subida). A exclusão administrativa do encontro (RN053) grava `ENCONTRO`/`EXCLUIR`. Transferência de adolescente, CRUD de estrutura/família e chamada de liderança **não** gravam auditoria hoje.
 - Há no máximo uma `CHAMADA_LIDERANCA` por `data`. Cada par (`chamada_id`, `discipulado_id`) é único. `PRESENCA_LIDERANCA.papel` é `DISCIPULADOR` ou `CO_LIDER`; `situacao` é `PRESENTE` ou `AUSENTE`. A regra de negócio exige no máximo um lançamento por usuário na mesma data (RN057), validada na aplicação. A grade operacional lista somente discipulados ativos regulares (RN055).
 - O painel de desempenho dos discipulados (RN061) não possui tabelas próprias: agrega `ENCONTRO`/`FREQUENCIA` (encontros `REALIZADO`) e `VINCULO_ADOLESCENTE_DISCIPULADO` vigentes por mês, somente para discipulados regulares.
 - Anonimização (RN062): `ADOLESCENTE.anonimizado_em` marca o registro; nome vira `Adolescente anonimizado`; telefone/Instagram/estrutura/motivo são nulos; categoria volta a `DISCIPULO` e `ativo=false`. `data_nascimento` e `consentimento_em` permanecem. A `FICHA_FAMILIA` associada, se existir, é reescrita com “Não consta”. Frequências e vínculos não são apagados.
@@ -252,13 +252,28 @@ erDiagram
 
 ### Auditoria
 
-- id
-- usuario
-- data_hora
-- entidade
-- valor_antigo
-- valor_novo
+Tabela `auditoria` (`V2__create_identity_and_access_tables.sql`; índice `ix_auditoria_entidade_usuario` em `V6`):
 
-## Próxima etapa
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| id | BIGSERIAL | PK |
+| usuario_id | BIGINT FK → usuarios (nullable, `ON DELETE SET NULL`) | Autor; nulo em jobs/runners |
+| data_hora | TIMESTAMPTZ | Default `CURRENT_TIMESTAMP` |
+| entidade | VARCHAR(100) | Ex.: `USUARIO`, `ENCONTRO`, `FREQUENCIA`, `VISITANTE`, `ADOLESCENTE` |
+| acao | VARCHAR(100) | Ver catálogo abaixo |
+| detalhes | TEXT | JSON objeto **ou** texto livre; a API tenta parsear JSON e, se falhar, devolve `{ "texto": "..." }` |
 
-Transformar este documento em DER.
+Catálogo verificado no código (`AuditLog` / serviços):
+
+| Entidade | Ação | Quando | Formato típico de `detalhes` |
+| --- | --- | --- | --- |
+| `USUARIO` | `LOGIN`, `LOGOUT`, `CRIACAO`, `ATUALIZACAO`, `SOLICITACAO_REDEFINICAO_SENHA`, `REDEFINICAO_SENHA` | Auth / gestão de usuários | `"{}"` |
+| `ENCONTRO` | `CRIAR`, `ALTERAR`, `EXCLUIR` | CRUD de encontro | JSON (`id`, `situacao`, `justificativa`, `anterior`/`novo`, etc.) |
+| `ENCONTRO` | `FECHAMENTO_AUTOMATICO` | `FechamentoFrequenciaJob` | JSON com `operacao` `CRIAR` ou `CONVERTER` |
+| `FREQUENCIA` | `SUBSTITUIR_CHAMADA` | `PUT .../frequencias` com mudanças | JSON (`encontroId`, `alteracoes`) |
+| `VISITANTE` | `ALTERAR` | `PUT .../visitantes` | JSON (`encontroId`, `anterior`, `novo`) |
+| `ADOLESCENTE` | `PROMOVER_VISITANTE` | Ao salvar chamada (RN045) | Texto `chave=valor,...` |
+| `ADOLESCENTE` | `AFASTAR_GOE_AUTOMATICO` | Ao salvar chamada ou na subida (RN043) | Texto `chave=valor,...` |
+| `ADOLESCENTE` | `ANONIMIZACAO_DADOS_PESSOAIS` | `DELETE .../dados-pessoais` (RN062) | Texto `adolescenteId=...` |
+
+Consulta: `GET /api/v1/auditoria` (ADMIN) — ver UC014 e `docs/08-api.md`. Sem tela dedicada no frontend.

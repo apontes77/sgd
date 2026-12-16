@@ -50,7 +50,8 @@ Não use curingas no CORS e não coloque segredos em variáveis `VITE_*`, pois e
 2. `GET /actuator/health/readiness` da API retorna `UP` e inclui o banco saudável.
 3. Login, renovação de token e logout funcionam pelo frontend.
 4. Uma escrita simples persiste e pode ser lida novamente.
-5. O fluxo de recuperação envia e-mail e abre a URL correta do frontend.
+5. O fluxo de recuperação envia e-mail e abre a URL correta do frontend (`ProductionPasswordResetNotifier`; a API no Render **não** usa o perfil `local`).
+6. Opcional (ADMIN): `GET /api/v1/auditoria?page=0&size=5` responde `200` com página de eventos (UC014).
 
 ## Memória da API
 

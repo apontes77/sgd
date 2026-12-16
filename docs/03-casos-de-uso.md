@@ -252,3 +252,30 @@ Fluxo alternativo:
 - Adolescente inexistente: `404`.
 - Já anonimizado: a UI omite a ação; repetir o `DELETE` mascara de novo os mesmos campos (idempotente na prática).
 - Edição posterior: `PATCH /adolescentes/{id}` ainda é aceito pelo service se o ator tiver escopo de alteração; não há bloqueio por `anonimizado_em` (RN062).
+
+---
+
+## UC014 - Consultar auditoria
+
+Ator:
+Administrador
+
+Fluxo:
+
+1. Autenticar como `ADMIN` (access token JWT).
+2. Chamar `GET /api/v1/auditoria` com paginação (`page`, `size`; padrão `0`/`20`, `size` máx. `100`).
+3. Opcionalmente filtrar por `entidade` (ex.: `ENCONTRO`, `ADOLESCENTE`) e/ou `usuarioId`.
+4. Interpretar cada item: `dataHora`, `usuarioId` (nulo em automações), `entidade`, `acao` e `detalhes` (objeto JSON ou `{ "texto": "..." }` quando o registro foi gravado como texto livre).
+
+Fluxo alternativo:
+
+- Perfil sem ADMIN: `403`.
+- Sem filtros: página mais recente primeiro (ordenação fixa por `data_hora` DESC).
+- UI: não há menu/tela de auditoria; use a API (curl, cliente HTTP) ou scripts. Catálogo de entidades/ações: [05-modelo-de-dados.md](05-modelo-de-dados.md#auditoria) e [08-api.md](08-api.md).
+
+Exemplo:
+
+```bash
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  'http://localhost:8080/api/v1/auditoria?entidade=ADOLESCENTE&page=0&size=20'
+```

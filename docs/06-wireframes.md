@@ -114,3 +114,4 @@ Abas:
 - **Chamada de liderança**: grade ADMIN por data; formação fora da lista (RN055).
 - **Famílias**: listagem filtrável (UC012) e edição da ficha no escopo.
 - **Relatórios**: abas Frequência, Formação (quando elegível), Adolescentes (ADMIN) e Liderança (ADMIN).
+- **Auditoria**: sem item de menu; consulta só via `GET /api/v1/auditoria` (UC014).

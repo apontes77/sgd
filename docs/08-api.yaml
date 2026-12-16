@@ -494,8 +494,10 @@ paths:
       tags: [Indicadores e relatórios]
       summary: Consulta registros de auditoria
       description: >
-        Requer ADMIN. Ordenação fixa por `data_hora` descendente.
+        Requer ADMIN (UC014). Ordenação fixa por `data_hora` descendente.
         Filtros opcionais `entidade` e `usuarioId` restringem o conjunto; omitidos = sem restrição.
+        `detalhes` é sempre um objeto JSON: quando o registro foi gravado como texto livre,
+        a API devolve `{ "texto": "..." }`. Sem UI dedicada no frontend.
       parameters: [ { $ref: '#/components/parameters/Pagina' }, { $ref: '#/components/parameters/TamanhoPagina' }, { name: entidade, in: query, schema: { type: string }, description: Nome da entidade auditada (ex. ENCONTRO) }, { name: usuarioId, in: query, schema: { type: integer, format: int64 }, description: Autor da alteração } ]
       responses: { '200': { description: Eventos de auditoria, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaAuditoria' } } } } }
 components:

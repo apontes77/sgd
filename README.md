@@ -55,7 +55,10 @@ Durações padrão (`application.yml`, espelhadas em `.env.example`): access tok
 
 No navegador, access/refresh ficam em `localStorage` (`sgd.access-token`, `sgd.refresh-token`). Tokens legados em `sessionStorage` são migrados na leitura. Em `401`, o client tenta um refresh; se falhar, limpa a sessão. Preferências de UI usam `sgd:sidebar-collapsed` e `sgd:color-mode` (também em `localStorage`).
 
-Tokens de redefinição não são expostos pela API; em produção a entrega depende de provedor de e-mail transacional.
+Tokens de redefinição não são expostos pela API. Entrega:
+
+- Perfis `local` / `test`: `LocalPasswordResetNotifier` escreve o token no log da API (`Password reset token for local user ...`).
+- Demais perfis (inclui Compose com `SPRING_PROFILES_ACTIVE=docker` e o Render): `ProductionPasswordResetNotifier` exige `MAIL_FROM`, `PASSWORD_RESET_FRONTEND_URL` e SMTP (`SMTP_*`) no startup/envio. Sem perfil `local`, `mvn spring-boot:run` também usa o caminho de produção.
 
 ### Dados de teste
 
@@ -116,5 +119,7 @@ Atalho do monorepo (quando disponível no ambiente do agent): `bash .cursor/skil
 | `401` em loop / logout inesperado | Refresh expirado/revogado (7 dias) ou logout em outro dispositivo | Faça login de novo; refresh é rotacionado a cada renovação |
 | CORS bloqueia o frontend | `CORS_ALLOWED_ORIGIN` difere da origem exata | Use a origem HTTPS/HTTP completa (sem curinga) |
 | `/api/health` UP mas readiness DOWN | Health simples não consulta o Postgres | Use `/actuator/health/readiness` |
+| API não sobe / “esqueci a senha” falha | Sem perfil `local`/`test`, falta `MAIL_FROM`, `PASSWORD_RESET_FRONTEND_URL` ou SMTP | Preencha as variáveis do `.env.example` ou rode com `-Dspring-boot.run.profiles=local` e leia o token no log |
+| Auditoria “não aparece” no menu | Sem tela; só `GET /api/v1/auditoria` (ADMIN) | Ver UC014 e [docs/08-api.md](docs/08-api.md) |
 
 Documentação funcional completa em `docs/` (visão, glossário, regras, casos de uso, modelo e arquitetura). Jobs e saúde: [observability.md](docs/observability.md).
