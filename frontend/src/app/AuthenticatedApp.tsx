@@ -39,7 +39,7 @@ import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode, Ref } from 'react'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { type AppSection, discipuladoIdFromSearch, navigateToSection, resolveInitialSection } from '@/app/appNavigation'
 import { useColorMode } from '@/app/useColorMode'
@@ -51,7 +51,14 @@ import OrganizationManagement from '@/features/organizacao/OrganizationManagemen
 import { userManagementClient } from '@/features/users/api'
 import UserManagement from '@/features/users/UserManagement'
 import { type Discipulado, labelDiscipulado, type Perfil, type Usuario } from '@/shared/api/types'
-import { BOTTOM_NAV_OFFSET, DRAWER_WIDTH, EmptyState, LoadingState, PageHeader } from '@/shared/ui'
+import {
+  BOTTOM_NAV_OFFSET,
+  DiscardChangesDialog,
+  DRAWER_WIDTH,
+  EmptyState,
+  LoadingState,
+  PageHeader,
+} from '@/shared/ui'
 
 const ExecutiveDashboard = lazy(() => import('@/features/dashboards/ExecutiveDashboard'))
 const AdminDashboard = lazy(() => import('@/features/dashboards/AdminDashboard'))
@@ -62,7 +69,7 @@ const LeadershipAttendance = lazy(() => import('@/features/lideranca/LeadershipA
 const FamilyDirectory = lazy(() => import('@/features/familia/FamilyDirectory'))
 
 type Section = AppSection
-type NavGroup = 'Dashboards & BI' | 'Cadastros' | 'Operações' | 'Relatórios'
+type NavGroup = 'Início' | 'Cadastros' | 'Operações' | 'Relatórios'
 type NavItem = { value: Section; label: string; shortLabel?: string; group: NavGroup; icon: ReactNode }
 const roleLabel: Record<Perfil, string> = {
   ADMIN: 'Administrador',
@@ -85,7 +92,7 @@ function sidebarShiftSx(collapsed: boolean, reducedMotion: boolean | null) {
 }
 
 function primaryBottomItems(items: NavItem[]): NavItem[] {
-  const overview = items.find((item) => item.group === 'Dashboards & BI')
+  const overview = items.find((item) => item.group === 'Início')
   const adolescentes = items.find((item) => item.value === 'adolescentes')
   const frequencia = items.find((item) => item.value === 'frequencia')
   const relatorios = items.find((item) => item.value === 'relatorios')
@@ -134,9 +141,9 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
     if (isAdmin || isGerente)
       values.push({
         value: 'visao-executiva',
-        label: 'Visão executiva',
-        shortLabel: 'Executiva',
-        group: 'Dashboards & BI',
+        label: 'Visão geral',
+        shortLabel: 'Geral',
+        group: 'Início',
         icon: <InsightsRounded />,
       })
     if (isAdmin)
@@ -144,7 +151,7 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
         value: 'painel',
         label: 'Painel',
         shortLabel: 'Painel',
-        group: 'Dashboards & BI',
+        group: 'Início',
         icon: <DashboardRounded />,
       })
     if (isGerente)
@@ -152,7 +159,7 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
         value: 'minha-gerencia',
         label: 'Minha gerência',
         shortLabel: 'Gerência',
-        group: 'Dashboards & BI',
+        group: 'Início',
         icon: <DashboardRounded />,
       })
     if (currentUser.perfis.some((role) => role === 'DISCIPULADOR' || role === 'CO_LIDER'))
@@ -160,7 +167,7 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
         value: 'meu-discipulado',
         label: 'Meu discipulado',
         shortLabel: 'Discipulado',
-        group: 'Dashboards & BI',
+        group: 'Início',
         icon: <DashboardRounded />,
       })
     if (isAdmin)
@@ -221,6 +228,19 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
   const [section, setSection] = useState<Section>(() => resolveInitialSection(available))
   const [discipuladoFiltro, setDiscipuladoFiltro] = useState<number | undefined>(() => discipuladoIdFromSearch())
   const [moreOpen, setMoreOpen] = useState(false)
+  const [chamadaSuja, setChamadaSuja] = useState(false)
+  const [descarte, setDescarte] = useState<(() => void) | null>(null)
+  const avisarChamadaSuja = useCallback((suja: boolean) => setChamadaSuja(suja), [])
+  const confirmarSaida = useCallback(
+    (acao: () => void) => {
+      if (!chamadaSuja) {
+        acao()
+        return
+      }
+      setDescarte(() => acao)
+    },
+    [chamadaSuja],
+  )
   const currentSection = sections.find((item) => item.value === section) ?? sections[0]
   const bottomPrimary = useMemo(() => primaryBottomItems(sections), [sections])
   const bottomPrimaryIds = useMemo(() => new Set(bottomPrimary.map((item) => item.value)), [bottomPrimary])
@@ -254,17 +274,23 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
   }, [available])
 
   function navigate(value: Section) {
-    setSection(value)
-    setDiscipuladoFiltro(undefined)
-    navigateToSection(value)
-    setMoreOpen(false)
+    confirmarSaida(() => {
+      setChamadaSuja(false)
+      setSection(value)
+      setDiscipuladoFiltro(undefined)
+      navigateToSection(value)
+      setMoreOpen(false)
+    })
   }
 
   function abrirAdolescentes(discipuladoId: number) {
-    setSection('adolescentes')
-    setDiscipuladoFiltro(discipuladoId)
-    navigateToSection('adolescentes', false, { discipuladoId })
-    setMoreOpen(false)
+    confirmarSaida(() => {
+      setChamadaSuja(false)
+      setSection('adolescentes')
+      setDiscipuladoFiltro(discipuladoId)
+      navigateToSection('adolescentes', false, { discipuladoId })
+      setMoreOpen(false)
+    })
   }
 
   function handleToggleSidebar() {
@@ -378,12 +404,26 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
                   podeAnonimizar={isAdmin}
                   podeFamilia={podeFamilia}
                   podeEditar={podeFamilia}
+                  podeTransferir={isAdmin || isGerente}
                 />
               )}
               {section === 'familias' && <FamilyDirectory />}
-              {section === 'frequencia' && <FrequencyPage currentUser={currentUser} />}
-              {section === 'frequencia-formacao' && <FrequencyPage currentUser={currentUser} emFormacao />}
-              {section === 'chamada-lideranca' && <LeadershipAttendance />}
+              {section === 'frequencia' && (
+                <FrequencyPage
+                  currentUser={currentUser}
+                  onDirtyChange={avisarChamadaSuja}
+                  confirmarSaida={confirmarSaida}
+                />
+              )}
+              {section === 'frequencia-formacao' && (
+                <FrequencyPage
+                  currentUser={currentUser}
+                  emFormacao
+                  onDirtyChange={avisarChamadaSuja}
+                  confirmarSaida={confirmarSaida}
+                />
+              )}
+              {section === 'chamada-lideranca' && <LeadershipAttendance onDirtyChange={avisarChamadaSuja} />}
               {section === 'relatorios' && (
                 <ReportsPage currentUser={currentUser} podeFrequenciaFormacao={podeFrequenciaFormacao} />
               )}
@@ -428,6 +468,16 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
           <BottomNavigationAction value="mais" label="Mais" icon={<MoreHorizRounded />} aria-label="Mais opções" />
         </BottomNavigation>
       </Box>
+      <DiscardChangesDialog
+        open={descarte != null}
+        onCancel={() => setDescarte(null)}
+        onConfirm={() => {
+          const acao = descarte
+          setDescarte(null)
+          setChamadaSuja(false)
+          acao?.()
+        }}
+      />
       <Drawer
         anchor="bottom"
         open={moreOpen}
@@ -587,7 +637,7 @@ function Navigation({
   onCollapse: () => void
   collapseButtonRef: Ref<HTMLButtonElement>
 }) {
-  const groups: NavGroup[] = ['Dashboards & BI', 'Cadastros', 'Operações', 'Relatórios']
+  const groups: NavGroup[] = ['Início', 'Cadastros', 'Operações', 'Relatórios']
   return (
     <Stack
       sx={{
@@ -737,7 +787,17 @@ function Navigation({
   )
 }
 
-function FrequencyPage({ currentUser, emFormacao = false }: { currentUser: Usuario; emFormacao?: boolean }) {
+function FrequencyPage({
+  currentUser,
+  emFormacao = false,
+  onDirtyChange,
+  confirmarSaida,
+}: {
+  currentUser: Usuario
+  emFormacao?: boolean
+  onDirtyChange?: (dirty: boolean) => void
+  confirmarSaida: (acao: () => void) => void
+}) {
   const [discipulados, setDiscipulados] = useState<Discipulado[]>([])
   const [discipuladoId, setDiscipuladoId] = useState<number>(0)
   const podeAdministrar = currentUser.perfis.includes('ADMIN')
@@ -778,7 +838,7 @@ function FrequencyPage({ currentUser, emFormacao = false }: { currentUser: Usuar
               sx={{ minWidth: { xs: '100%', sm: 320 }, width: { xs: '100%', sm: 'auto' } }}
               options={discipulados}
               value={discipulados.find((item) => item.id === discipuladoId) ?? null}
-              onChange={(_, value) => setDiscipuladoId(value?.id ?? 0)}
+              onChange={(_, value) => confirmarSaida(() => setDiscipuladoId(value?.id ?? 0))}
               getOptionLabel={labelDiscipulado}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               noOptionsText="Nenhum discipulado encontrado"
@@ -796,6 +856,7 @@ function FrequencyPage({ currentUser, emFormacao = false }: { currentUser: Usuar
           podeAdministrar={podeAdministrar}
           podeFamilia={podeFamilia}
           podeRegistrarNaoRealizacao={podeRegistrarNaoRealizacao}
+          onDirtyChange={onDirtyChange}
         />
       ) : (
         <EmptyState title="Nenhum discipulado disponível" description="Não há discipulados ativos no seu escopo." />

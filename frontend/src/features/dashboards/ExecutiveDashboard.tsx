@@ -109,13 +109,13 @@ export default function ExecutiveDashboard({
         }}
       />
       <PageHeader
-        title="Visão executiva"
+        title="Visão geral"
         description={
           escopo === 'admin'
             ? 'Painel consolidado de indicadores da organização em uma única tela.'
             : 'Painel consolidado dos indicadores da sua gerência em uma única tela.'
         }
-        eyebrow="Dashboards & BI"
+        eyebrow="Início"
         action={
           <Stack className="executive-no-print" direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             {onAbrirDetalhe && (

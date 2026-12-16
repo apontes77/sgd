@@ -135,6 +135,7 @@ export default function AdolescentManagement({
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const [busca, setBusca] = useState('')
 
   const carregarDiscipulados = useCallback(async () => {
     try {
@@ -174,9 +175,14 @@ export default function AdolescentManagement({
     void carregar()
   }, [carregar])
 
-  const discipulos = useMemo(() => items.filter((a) => (a.categoria ?? 'DISCIPULO') === 'DISCIPULO'), [items])
-  const visitantes = useMemo(() => items.filter((a) => a.categoria === 'VISITANTE'), [items])
-  const goe = useMemo(() => items.filter((a) => a.categoria === 'DISCIPULO_GOE'), [items])
+  const termoBusca = busca.trim().toLocaleLowerCase('pt-BR')
+  const visiveis = useMemo(
+    () => (termoBusca ? items.filter((a) => a.nome.toLocaleLowerCase('pt-BR').includes(termoBusca)) : items),
+    [items, termoBusca],
+  )
+  const discipulos = useMemo(() => visiveis.filter((a) => (a.categoria ?? 'DISCIPULO') === 'DISCIPULO'), [visiveis])
+  const visitantes = useMemo(() => visiveis.filter((a) => a.categoria === 'VISITANTE'), [visiveis])
+  const goe = useMemo(() => visiveis.filter((a) => a.categoria === 'DISCIPULO_GOE'), [visiveis])
   const discipuladoAtual = useMemo(() => discipulados.find((d) => d.id === filtro), [discipulados, filtro])
   const listagemSimples = Boolean(discipuladoAtual?.emFormacao)
   const podeCadastrar = podeEditar && filtro > 0
@@ -453,6 +459,13 @@ export default function AdolescentManagement({
                 />
               )}
             />
+            <TextField
+              label="Buscar por nome"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Digite parte do nome"
+              fullWidth
+            />
             {discipuladoAtual && (
               <DiscipuladoLiderancaInfo
                 discipuladorNome={discipuladoAtual.discipuladorNome}
@@ -482,8 +495,9 @@ export default function AdolescentManagement({
           {listagemSimples ? (
             <CategoriaSection
               titulo="Discípulos"
-              items={items}
+              items={visiveis}
               empty="Nenhum discípulo neste discipulado de formação."
+              emptyAction={podeCadastrar ? { label: 'Cadastrar discípulo', onClick: novo } : undefined}
               acoes={acoesLinha}
               onEditar={podeEditar ? editar : undefined}
               onAbrirFamilia={podeFamilia ? (a) => void abrirFamilia(a) : undefined}
@@ -493,7 +507,8 @@ export default function AdolescentManagement({
               <CategoriaSection
                 titulo="Discípulos ativos"
                 items={discipulos}
-                empty="Nenhum discípulo ativo neste discipulado."
+                empty={termoBusca ? 'Nenhum discípulo com esse nome.' : 'Nenhum discípulo neste discipulado.'}
+                emptyAction={!termoBusca && podeCadastrar ? { label: 'Cadastrar discípulo', onClick: novo } : undefined}
                 acoes={acoesLinha}
                 onEditar={podeEditar ? editar : undefined}
                 onAbrirFamilia={podeFamilia ? (a) => void abrirFamilia(a) : undefined}
@@ -683,6 +698,7 @@ function CategoriaSection({
   titulo,
   items,
   empty,
+  emptyAction,
   acoes,
   mostrarMotivo = false,
   ocultarEstrutura = false,
@@ -692,6 +708,7 @@ function CategoriaSection({
   titulo: string
   items: Adolescente[]
   empty: string
+  emptyAction?: { label: string; onClick: () => void }
   acoes: (a: Adolescente) => ReactNode
   mostrarMotivo?: boolean
   ocultarEstrutura?: boolean
@@ -764,7 +781,19 @@ function CategoriaSection({
               ))}
             </TableBody>
           </Table>
-          {items.length === 0 && <EmptyState title={empty} description="" />}
+          {items.length === 0 && (
+            <EmptyState
+              title={empty}
+              description=""
+              action={
+                emptyAction ? (
+                  <Button variant="contained" onClick={emptyAction.onClick}>
+                    {emptyAction.label}
+                  </Button>
+                ) : undefined
+              }
+            />
+          )}
         </DataTableCard>
       </Stack>
     </SectionCard>

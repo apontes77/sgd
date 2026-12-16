@@ -31,7 +31,8 @@ import {
   type SituacaoPresencaLideranca,
 } from '@/features/lideranca/api'
 import { ApiError } from '@/shared/api/httpClient'
-import { FilterToolbar, PageHeader, SectionCard } from '@/shared/ui'
+import { useBeforeUnload } from '@/shared/hooks/useBeforeUnload'
+import { DiscardChangesDialog, FilterToolbar, PageHeader, SectionCard } from '@/shared/ui'
 
 const hojeLocal = () => {
   const agora = new Date()
@@ -176,7 +177,7 @@ function idsNaoSalvos(alterados: Set<number>, payload: SalvarChamadaLiderancaReq
   return restantes
 }
 
-export default function LeadershipAttendance() {
+export default function LeadershipAttendance({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
   const mobile = useMediaQuery('(max-width:599.95px)')
   const [data, setData] = useState(hojeLocal)
   const [filtroSexo, setFiltroSexo] = useState<FiltroSexoLideranca>('TODOS')
@@ -264,6 +265,13 @@ export default function LeadershipAttendance() {
 
   const toolbarAlterada =
     observacaoGeralAlterada || discipuladosVisiveis.some((d) => discipuladosAlterados.has(d.discipuladoId))
+  const chamadaSuja = observacaoGeralAlterada || discipuladosAlterados.size > 0
+  const [dataPendente, setDataPendente] = useState<string | null>(null)
+  useBeforeUnload(chamadaSuja)
+  useEffect(() => {
+    onDirtyChange?.(chamadaSuja)
+  }, [chamadaSuja, onDirtyChange])
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
 
   function marcarDiscipuladoAlterado(discipuladoId: number) {
     setDiscipuladosAlterados((prev) => {
@@ -392,7 +400,12 @@ export default function LeadershipAttendance() {
             type="date"
             label="Data"
             value={data}
-            onChange={(e) => setData(e.target.value)}
+            onChange={(e) => {
+              const proxima = e.target.value
+              if (!proxima || proxima === data) return
+              if (chamadaSuja) setDataPendente(proxima)
+              else setData(proxima)
+            }}
             slotProps={{ inputLabel: { shrink: true } }}
             sx={{ width: { xs: '100%', sm: 220 } }}
           />
@@ -531,6 +544,16 @@ export default function LeadershipAttendance() {
           </Button>
         </DialogActions>
       </Dialog>
+      <DiscardChangesDialog
+        open={dataPendente != null}
+        onCancel={() => setDataPendente(null)}
+        onConfirm={() => {
+          if (dataPendente) setData(dataPendente)
+          setDataPendente(null)
+          setDiscipuladosAlterados(new Set())
+          setObservacaoGeralAlterada(false)
+        }}
+      />
     </Stack>
   )
 }

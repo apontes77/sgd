@@ -42,7 +42,8 @@ import {
 import { AVISO_LANCAMENTO_PENDENTE, dentroDoPrazoLancamento, ehSexta } from '@/features/frequencia/prazoLancamento'
 import { ApiError } from '@/shared/api/httpClient'
 import type { Discipulado } from '@/shared/api/types'
-import { BOTTOM_NAV_OFFSET, DiscipuladoLiderancaInfo, EmptyState, SectionCard } from '@/shared/ui'
+import { useBeforeUnload } from '@/shared/hooks/useBeforeUnload'
+import { BOTTOM_NAV_OFFSET, DiscardChangesDialog, DiscipuladoLiderancaInfo, EmptyState, SectionCard } from '@/shared/ui'
 import { mensagemTelefoneInvalido, telefoneValido } from '@/shared/validation/telefone'
 
 interface Props {
@@ -51,6 +52,7 @@ interface Props {
   podeAdministrar?: boolean
   podeFamilia?: boolean
   podeRegistrarNaoRealizacao?: boolean
+  onDirtyChange?: (dirty: boolean) => void
 }
 interface ParticipanteChamada extends AdolescenteResumo {
   registroAnterior: boolean
@@ -79,6 +81,7 @@ export default function FrequencyManagement({
   podeAdministrar = false,
   podeFamilia = false,
   podeRegistrarNaoRealizacao = false,
+  onDirtyChange,
 }: Props) {
   const mobile = useMediaQuery('(max-width:599.95px)')
   const [data, setData] = useState(hoje)
@@ -97,7 +100,14 @@ export default function FrequencyManagement({
   const [visitante, setVisitante] = useState<DadosPessoaisAdolescente>()
   const [familiaVisitante, setFamiliaVisitante] = useState<FamiliaInput>(familiaNaoConsta())
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [dataPendente, setDataPendente] = useState<string | null>(null)
   const requisicao = useRef(0)
+  useBeforeUnload(alterado)
+  useEffect(() => {
+    onDirtyChange?.(alterado)
+  }, [alterado, onDirtyChange])
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
 
   const listagemSimples = Boolean(discipulado?.emFormacao)
   const prazoAberto = useMemo(
@@ -266,12 +276,22 @@ export default function FrequencyManagement({
       const atualizado = await frequenciaApi.atualizarEncontro(selecionado.id, {
         observacao: observacao.trim() || null,
       })
-      await frequenciaApi.salvarChamada(selecionado.id, [
+      const salvas = await frequenciaApi.salvarChamada(selecionado.id, [
         ...discipulos.map((a) => ({ adolescenteId: a.id, situacao: chamada[a.id] ?? 'AUSENTE' })),
         ...opcionais
           .filter((a) => chamada[a.id] === 'PRESENTE')
           .map((a) => ({ adolescenteId: a.id, situacao: 'PRESENTE' as const })),
       ])
+      const foramGoe = salvas.filter((salva) => {
+        const anterior = participantes.find((pessoa) => pessoa.id === salva.adolescenteId)
+        return anterior?.categoria === 'DISCIPULO' && salva.categoria === 'DISCIPULO_GOE'
+      })
+      if (foramGoe.length) {
+        const ids = new Set(foramGoe.map((salva) => salva.adolescenteId))
+        setParticipantes((atual) =>
+          atual.map((pessoa) => (ids.has(pessoa.id) ? { ...pessoa, categoria: 'DISCIPULO_GOE' } : pessoa)),
+        )
+      }
       setSelecionado({
         ...atualizado,
         atualizadoEm: atualizado.atualizadoEm ?? new Date().toISOString(),
@@ -279,7 +299,11 @@ export default function FrequencyManagement({
       })
       setObservacao(atualizado.observacao ?? '')
       setAlterado(false)
-      setSucesso('Frequência salva.')
+      setSucesso(
+        foramGoe.length
+          ? `Frequência salva. ${foramGoe.map((salva) => `${salva.adolescenteNome} foi para GOE por quatro ausências.`).join(' ')}`
+          : 'Frequência salva.',
+      )
     } catch (e) {
       setErro(mensagem(e))
     } finally {
@@ -421,15 +445,33 @@ export default function FrequencyManagement({
   }
 
   const dataFormatada = formatarData(data)
+  const termoBusca = busca.trim().toLocaleLowerCase('pt-BR')
+  const discipulosVisiveis = useMemo(
+    () => (termoBusca ? discipulos.filter((a) => a.nome.toLocaleLowerCase('pt-BR').includes(termoBusca)) : discipulos),
+    [discipulos, termoBusca],
+  )
+  const opcionaisVisiveis = useMemo(
+    () => (termoBusca ? opcionais.filter((a) => a.nome.toLocaleLowerCase('pt-BR').includes(termoBusca)) : opcionais),
+    [opcionais, termoBusca],
+  )
+  const feedbackJuntoDoSalvar = Boolean(selecionado && selecionado.situacao === 'REALIZADO')
+  const avisoJanela =
+    selecionado?.chamadaSalvaEm && !podeAdministrar ? textoJanela(selecionado.chamadaSalvaEm, editavel) : null
+
+  function aoMudarData(proxima: string) {
+    if (!proxima || proxima === data) return
+    if (alterado) setDataPendente(proxima)
+    else setData(proxima)
+  }
 
   return (
     <Stack spacing={3}>
-      {erro && (
+      {!feedbackJuntoDoSalvar && erro && (
         <Alert severity="error" onClose={() => setErro('')}>
           {erro}
         </Alert>
       )}
-      {sucesso && (
+      {!feedbackJuntoDoSalvar && sucesso && (
         <Alert severity="success" onClose={() => setSucesso('')}>
           {sucesso}
         </Alert>
@@ -445,7 +487,7 @@ export default function FrequencyManagement({
           label="Data"
           type="date"
           value={data}
-          onChange={(e) => setData(e.target.value)}
+          onChange={(e) => aoMudarData(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }}
         />
       </SectionCard>
@@ -631,13 +673,18 @@ export default function FrequencyManagement({
                 ocultarCoLideres={listagemSimples}
               />
             )}
-            {!editavel && (
+            {!editavel && !avisoJanela && (
               <Alert severity="info">
-                {selecionado.chamadaSalvaEm
-                  ? 'Frequência em modo somente leitura: a janela de três horas foi encerrada.'
-                  : 'Frequência em modo somente leitura: o prazo de lançamento desta sexta encerrou no domingo subsequente.'}
+                Frequência em modo somente leitura: o prazo de lançamento desta sexta encerrou no domingo subsequente.
               </Alert>
             )}
+            <TextField
+              label="Buscar por nome"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              fullWidth
+              placeholder="Digite parte do nome"
+            />
             {podeAdministrar && (
               <Button
                 variant="outlined"
@@ -702,7 +749,7 @@ export default function FrequencyManagement({
               )}
             </Stack>
 
-            {discipulos.length ? (
+            {discipulosVisiveis.length ? (
               <Box
                 sx={{
                   display: 'grid',
@@ -712,7 +759,7 @@ export default function FrequencyManagement({
                   pb: { xs: listagemSimples && editavel ? 14 : 0, sm: 0 },
                 }}
               >
-                {discipulos.map((a) => (
+                {discipulosVisiveis.map((a) => (
                   <CartaoFrequencia
                     key={a.id}
                     adolescente={a}
@@ -760,7 +807,7 @@ export default function FrequencyManagement({
                     Adicionar visitante
                   </Button>
                 )}
-                {opcionais.length ? (
+                {opcionaisVisiveis.length ? (
                   <Box
                     sx={{
                       display: 'grid',
@@ -769,7 +816,7 @@ export default function FrequencyManagement({
                       overflowX: 'hidden',
                     }}
                   >
-                    {opcionais.map((a) => (
+                    {opcionaisVisiveis.map((a) => (
                       <CartaoFrequencia
                         key={a.id}
                         adolescente={a}
@@ -788,18 +835,29 @@ export default function FrequencyManagement({
               </Stack>
             )}
 
-            {editavel && (
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 1.5,
-                  position: { xs: 'sticky', sm: 'static' },
-                  bottom: { xs: BOTTOM_NAV_OFFSET, sm: 'auto' },
-                  zIndex: 3,
-                  bgcolor: 'background.paper',
-                  boxShadow: { xs: '0 8px 24px rgba(23,32,51,.16)', sm: 'none' },
-                }}
-              >
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 1.5,
+                position: { xs: 'sticky', sm: 'static' },
+                bottom: { xs: BOTTOM_NAV_OFFSET, sm: 'auto' },
+                zIndex: 3,
+                bgcolor: 'background.paper',
+                boxShadow: { xs: '0 8px 24px rgba(23,32,51,.16)', sm: 'none' },
+              }}
+            >
+              <Stack spacing={1}>
+                {feedbackJuntoDoSalvar && erro && (
+                  <Alert severity="error" onClose={() => setErro('')}>
+                    {erro}
+                  </Alert>
+                )}
+                {feedbackJuntoDoSalvar && sucesso && (
+                  <Alert severity="success" onClose={() => setSucesso('')}>
+                    {sucesso}
+                  </Alert>
+                )}
+                {avisoJanela && <Alert severity="info">{avisoJanela}</Alert>}
                 <Stack
                   direction={{ xs: 'column', sm: 'row' }}
                   alignItems={{ sm: 'center' }}
@@ -812,15 +870,15 @@ export default function FrequencyManagement({
                   <Button
                     variant="contained"
                     startIcon={<SaveRounded />}
-                    disabled={salvando || !alterado}
+                    disabled={salvando || !alterado || !editavel}
                     onClick={() => void salvarFrequencia()}
                     sx={{ width: { xs: '100%', sm: 'auto' } }}
                   >
                     Salvar frequência
                   </Button>
                 </Stack>
-              </Paper>
-            )}
+              </Stack>
+            </Paper>
           </Stack>
         </SectionCard>
       )}
@@ -905,8 +963,28 @@ export default function FrequencyManagement({
           </Button>
         </DialogActions>
       </Dialog>
+      <DiscardChangesDialog
+        open={dataPendente != null}
+        onCancel={() => setDataPendente(null)}
+        onConfirm={() => {
+          if (dataPendente) setData(dataPendente)
+          setDataPendente(null)
+          setAlterado(false)
+        }}
+      />
     </Stack>
   )
+}
+
+function textoJanela(chamadaSalvaEm: string, editavel: boolean) {
+  const hora = new Date(new Date(chamadaSalvaEm).getTime() + 3 * 60 * 60 * 1000).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  })
+  return editavel
+    ? `Você pode corrigir esta chamada até ${hora}.`
+    : `Dava para corrigir até ${hora}. Só um administrador altera agora.`
 }
 
 function CartaoFrequencia({
