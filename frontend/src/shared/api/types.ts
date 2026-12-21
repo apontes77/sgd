@@ -1,4 +1,4 @@
-export type Perfil = 'ADMIN' | 'GERENTE' | 'DISCIPULADOR' | 'CO_LIDER'
+export type Perfil = 'ADMIN' | 'GERENTE' | 'DISCIPULADOR' | 'CO_LIDER' | 'ESCRITORIO_LISTAGEM_DISCIPULADO'
 
 export interface Usuario {
   id: number

@@ -44,7 +44,7 @@ public class User {
   @ElementCollection(fetch = FetchType.EAGER)
   @CollectionTable(name = "usuario_perfis", joinColumns = @JoinColumn(name = "usuario_id"))
   @Enumerated(EnumType.STRING)
-  @Column(name = "perfil")
+  @Column(name = "perfil", length = 40)
   private Set<Role> perfis = new HashSet<>();
 
   protected User() {}

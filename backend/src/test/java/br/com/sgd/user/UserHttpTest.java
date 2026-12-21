@@ -45,6 +45,21 @@ class UserHttpTest {
 
   @Test
   @WithMockUser(roles = "ADMIN")
+  void administradorCriaUsuarioComPerfilDeEscritorio() throws Exception {
+    String email = "escritorio-" + UUID.randomUUID() + "@sgd.local";
+    mvc.perform(
+            post("/api/v1/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"nome\":\"Clara\",\"email\":\""
+                        + email
+                        + "\",\"senha\":\"senha-inicial-segura\",\"perfis\":[\"ESCRITORIO_LISTAGEM_DISCIPULADO\"]}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.perfis[?(@ == 'ESCRITORIO_LISTAGEM_DISCIPULADO')]").isNotEmpty());
+  }
+
+  @Test
+  @WithMockUser(roles = "ADMIN")
   void administradorCriaUsuarioComPerfisAcumulados() throws Exception {
     String email = "lider-admin-" + UUID.randomUUID() + "@sgd.local";
     mvc.perform(

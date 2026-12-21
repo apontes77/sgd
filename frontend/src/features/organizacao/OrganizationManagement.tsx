@@ -60,6 +60,7 @@ const roleLabel: Record<Perfil, string> = {
   GERENTE: 'Gerente',
   DISCIPULADOR: 'Discipulador',
   CO_LIDER: 'Co-líder',
+  ESCRITORIO_LISTAGEM_DISCIPULADO: 'Escritório — listagem de discipulado',
 }
 
 const faixaEtariaLabel: Record<FaixaEtaria, string> = {
@@ -91,10 +92,12 @@ function nomeContem(valor: string | undefined, termoBruto: string) {
 
 export default function OrganizationManagement({
   onAbrirAdolescentes,
+  somenteLeitura = false,
 }: {
   onAbrirAdolescentes?: (discipuladoId: number) => void
+  somenteLeitura?: boolean
 }) {
-  const [tab, setTab] = useState(0)
+  const [tab, setTab] = useState(somenteLeitura ? 1 : 0)
   const [users, setUsers] = useState<Usuario[]>([])
   const [gerencias, setGerencias] = useState<Gerencia[]>([])
   const [discipulados, setDiscipulados] = useState<Discipulado[]>([])
@@ -117,6 +120,16 @@ export default function OrganizationManagement({
     setLoading(true)
     setError('')
     try {
+      if (somenteLeitura) {
+        const [gerenciaPage, discipuladoPage] = await Promise.all([
+          organizationApi.listarGerencias(),
+          organizationApi.listarDiscipulados(),
+        ])
+        setUsers([])
+        setGerencias(gerenciaPage.content)
+        setDiscipulados(discipuladoPage.content)
+        return
+      }
       const [todosUsuarios, gerenciaPage, discipuladoPage] = await Promise.all([
         organizationApi.listarTodosUsuarios(),
         organizationApi.listarGerencias(),
@@ -130,7 +143,7 @@ export default function OrganizationManagement({
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [somenteLeitura])
 
   useEffect(() => {
     void load()
@@ -305,10 +318,14 @@ export default function OrganizationManagement({
     <Stack spacing={3}>
       <PageHeader
         title="Estrutura organizacional"
-        description="Gerencie gerências, discipulados e suas lideranças."
+        description={
+          somenteLeitura
+            ? 'Consulte os discipulados regulares e seus membros.'
+            : 'Gerencie gerências, discipulados e suas lideranças.'
+        }
         eyebrow="Gestão"
         action={
-          tab === 3 ? undefined : (
+          somenteLeitura || tab === 3 ? undefined : (
             <Button
               variant="contained"
               startIcon={<AddRounded />}
@@ -328,16 +345,18 @@ export default function OrganizationManagement({
         </Alert>
       )}
       <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
-        <Tabs
-          value={tab}
-          onChange={(_, value: number) => setTab(value)}
-          aria-label="Seções da estrutura organizacional"
-        >
-          <Tab label="Gerências" />
-          <Tab label="Discipulados" />
-          <Tab label="Discipulados de formação" />
-          <Tab label="Desempenho dos discipulados" />
-        </Tabs>
+        {somenteLeitura ? null : (
+          <Tabs
+            value={tab}
+            onChange={(_, value: number) => setTab(value)}
+            aria-label="Seções da estrutura organizacional"
+          >
+            <Tab label="Gerências" />
+            <Tab label="Discipulados" />
+            <Tab label="Discipulados de formação" />
+            <Tab label="Desempenho dos discipulados" />
+          </Tabs>
+        )}
         {tab === 3 ? (
           <DiscipuladoPerformance />
         ) : loading ? (
@@ -404,8 +423,8 @@ export default function OrganizationManagement({
               gerencias={gerencias}
               emptyLabel="Nenhum discipulado encontrado."
               onAbrirAdolescentes={onAbrirAdolescentes}
-              onEdit={(item) => setModal({ kind: 'discipulado', item })}
-              onDeactivate={setPendingDeactivate}
+              onEdit={somenteLeitura ? undefined : (item) => setModal({ kind: 'discipulado', item })}
+              onDeactivate={somenteLeitura ? undefined : setPendingDeactivate}
             />
           </Box>
         ) : (
@@ -678,8 +697,8 @@ function DiscipuladoList({
   formacao?: boolean
   emptyLabel?: string
   onAbrirAdolescentes?: (discipuladoId: number) => void
-  onEdit: (item: Discipulado) => void
-  onDeactivate: (item: Discipulado) => void
+  onEdit?: (item: Discipulado) => void
+  onDeactivate?: (item: Discipulado) => void
 }) {
   return (
     <List disablePadding>
@@ -721,7 +740,7 @@ function DiscipuladoList({
                       <br />
                     </>
                   )}
-                  <span>Discipulador: {userName(users, item.discipuladorId)}</span>
+                  <span>Discipulador: {item.discipuladorNome ?? userName(users, item.discipuladorId)}</span>
                   {!formacao && (
                     <>
                       <br />
@@ -745,15 +764,17 @@ function DiscipuladoList({
               divider
               alignItems="flex-start"
               secondaryAction={
-                <RowActionsMenu
-                  ariaLabel={`Ações de ${item.nome}`}
-                  actions={[
-                    { label: 'Editar', onClick: () => onEdit(item) },
-                    ...(item.ativo !== false
-                      ? [{ label: 'Inativar', onClick: () => onDeactivate(item), color: 'warning' as const }]
-                      : []),
-                  ]}
-                />
+                onEdit || onDeactivate ? (
+                  <RowActionsMenu
+                    ariaLabel={`Ações de ${item.nome}`}
+                    actions={[
+                      ...(onEdit ? [{ label: 'Editar', onClick: () => onEdit(item) }] : []),
+                      ...(onDeactivate && item.ativo !== false
+                        ? [{ label: 'Inativar', onClick: () => onDeactivate(item), color: 'warning' as const }]
+                        : []),
+                    ]}
+                  />
+                ) : undefined
               }
             >
               {onAbrirAdolescentes ? (

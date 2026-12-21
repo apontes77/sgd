@@ -134,6 +134,8 @@ public class DiscipuladoService {
             cb.equal(
                 root.join("coLideres", jakarta.persistence.criteria.JoinType.LEFT).get("id"),
                 usuario.getId()));
+      if (usuario.getPerfis().contains(Role.ESCRITORIO_LISTAGEM_DISCIPULADO))
+        acessos.add(cb.isFalse(root.get("emFormacao")));
       return acessos.isEmpty()
           ? cb.disjunction()
           : cb.or(acessos.toArray(jakarta.persistence.criteria.Predicate[]::new));

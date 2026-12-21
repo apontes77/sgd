@@ -36,6 +36,15 @@ describe('gestão de usuários', () => {
     expect(client.create).not.toHaveBeenCalled()
   })
 
+  it('oferece o perfil de escritório no cadastro de usuário', async () => {
+    const client = createClient()
+    render(<UserManagement client={client} />)
+    await waitFor(() => expect(client.list).toHaveBeenCalled())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
+    expect(await screen.findByRole('checkbox', { name: 'Escritório — listagem de discipulado' })).toBeInTheDocument()
+  })
+
   it('submete um novo usuário pelo Drawer', async () => {
     const client = createClient()
     client.create.mockResolvedValue(gerente)

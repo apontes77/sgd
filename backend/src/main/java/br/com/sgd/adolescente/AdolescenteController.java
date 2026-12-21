@@ -27,7 +27,8 @@ public class AdolescenteController {
   }
 
   @GetMapping
-  @PreAuthorize("hasAnyRole('ADMIN','GERENTE','DISCIPULADOR','CO_LIDER')")
+  @PreAuthorize(
+      "hasAnyRole('ADMIN','GERENTE','DISCIPULADOR','CO_LIDER','ESCRITORIO_LISTAGEM_DISCIPULADO')")
   public PaginaResponse<AdolescenteResponse> listar(
       Authentication auth,
       @RequestParam(required = false) Long discipuladoId,

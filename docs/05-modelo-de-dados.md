@@ -147,7 +147,7 @@ erDiagram
 
 ## Restrições do modelo
 
-- `PERFIL.codigo` aceita `ADMIN`, `GERENTE`, `DISCIPULADOR` e `CO_LIDER`. A tabela `USUARIO_PERFIL` permite que um usuário acumule papéis.
+- `PERFIL.codigo` aceita `ADMIN`, `GERENTE`, `DISCIPULADOR`, `CO_LIDER` e `ESCRITORIO_LISTAGEM_DISCIPULADO`. A tabela `USUARIO_PERFIL` permite que um usuário acumule papéis. O código do perfil de escritório cabe em `VARCHAR(40)`.
 - Cada `GERENCIA` possui um gerente. `DISCIPULADO` padrão pertence a uma única gerência; `DISCIPULADO` de formação (`em_formacao`) não possui `gerencia_id`.
 - Cada `DISCIPULADO` possui exatamente um `discipulador_id` ativo. `DISCIPULADO_CO_LIDER` admite, no máximo, dois co-líderes por discipulado padrão e nenhum em discipulado de formação.
 - Um mesmo `USUARIO` pode aparecer como discipulador ou co-líder em no máximo um `DISCIPULADO` padrão, e como discipulador em no máximo um `DISCIPULADO` de formação. O acúmulo de um grupo de cada tipo é permitido.
@@ -175,6 +175,7 @@ erDiagram
 - GERENTE
 - DISCIPULADOR
 - CO_LIDER
+- ESCRITORIO_LISTAGEM_DISCIPULADO
 
 ### Gerencia
 

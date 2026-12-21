@@ -41,12 +41,13 @@ export interface UserManagementClient {
   update(id: number, body: { nome?: string; perfis?: Perfil[]; ativo?: boolean }): Promise<Usuario>
 }
 
-const roles: Perfil[] = ['ADMIN', 'GERENTE', 'DISCIPULADOR', 'CO_LIDER']
+const roles: Perfil[] = ['ADMIN', 'GERENTE', 'DISCIPULADOR', 'CO_LIDER', 'ESCRITORIO_LISTAGEM_DISCIPULADO']
 const roleLabel: Record<Perfil, string> = {
   ADMIN: 'Administrador',
   GERENTE: 'Gerente',
   DISCIPULADOR: 'Discipulador',
   CO_LIDER: 'Co-líder',
+  ESCRITORIO_LISTAGEM_DISCIPULADO: 'Escritório — listagem de discipulado',
 }
 const emptyForm = { nome: '', email: '', senha: '', perfis: [] as Perfil[] }
 

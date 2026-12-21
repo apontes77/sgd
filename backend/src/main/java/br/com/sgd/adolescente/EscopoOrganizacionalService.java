@@ -17,6 +17,15 @@ public class EscopoOrganizacionalService {
     return liderDoDiscipulado(usuario, discipulado);
   }
 
+  /**
+   * Leitura cadastral de membros: inclui o perfil de escritório nos discipulados regulares, sem
+   * ampliar frequência, ficha de família ou alteração.
+   */
+  public boolean podeLerCadastro(User usuario, Discipulado discipulado) {
+    if (podeLer(usuario, discipulado)) return true;
+    return escritorioListaDiscipuladoRegular(usuario, discipulado);
+  }
+
   public boolean podeAlterar(User usuario, Discipulado discipulado) {
     if (usuario.getPerfis().contains(Role.ADMIN)) return true;
     if (gerenteDoDiscipulado(usuario, discipulado)) return true;
@@ -30,6 +39,12 @@ public class EscopoOrganizacionalService {
 
   public void exigirLeitura(User usuario, Discipulado discipulado) {
     if (!podeLer(usuario, discipulado))
+      throw new ResponseStatusException(
+          HttpStatus.FORBIDDEN, "O usuário não possui acesso a este discipulado.");
+  }
+
+  public void exigirLeituraCadastro(User usuario, Discipulado discipulado) {
+    if (!podeLerCadastro(usuario, discipulado))
       throw new ResponseStatusException(
           HttpStatus.FORBIDDEN, "O usuário não possui acesso a este discipulado.");
   }
@@ -58,5 +73,10 @@ public class EscopoOrganizacionalService {
         && discipulado.getDiscipulador().getId().equals(usuario.getId())) return true;
     return usuario.getPerfis().contains(Role.CO_LIDER)
         && discipulado.getCoLideres().stream().anyMatch(u -> u.getId().equals(usuario.getId()));
+  }
+
+  private boolean escritorioListaDiscipuladoRegular(User usuario, Discipulado discipulado) {
+    return usuario.getPerfis().contains(Role.ESCRITORIO_LISTAGEM_DISCIPULADO)
+        && !discipulado.isEmFormacao();
   }
 }
