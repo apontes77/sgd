@@ -34,23 +34,23 @@ No frontend, a sessão persiste em `localStorage` (`sgd.access-token` / `sgd.ref
 
 ## Autorização
 
-| Recurso | ADMIN | GERENTE | DISCIPULADOR | CO_LIDER |
-| --- | --- | --- | --- | --- |
-| Usuários e perfis | Total | Não | Não | Não |
-| Gerências | Total (inclui `DELETE` sem discipulados) | Própria, leitura | Não | Não |
-| Discipulados | Total | Da gerência | Próprio | Próprio, leitura limitada |
-| Adolescentes — leitura | Total | Da gerência | Próprio | Próprio |
-| Adolescentes — cadastro/edição/inativação | Total | Da gerência | Próprio | Próprio |
-| Adolescentes — anonimização (`DELETE .../dados-pessoais`) | Total | Não | Não | Não |
-| Adolescentes — transferência | Total | Da gerência (origem e destino) | Se lidera origem e destino | Se lidera origem e destino |
-| Ficha / listagem de famílias | Total | Da gerência | Próprio | Próprio |
-| Encontros e chamada | Total | Da gerência, leitura | Próprio (formação: titular) | Próprio (não lança formação) |
-| Chamada de liderança | Total | Não | Não | Não |
-| Relatório diário / período de frequência | Todos | Gerências ativas próprias (só regular) | Grupos liderados (regular e formação) | Grupos liderados (só regular) |
-| Relatório de chamada de liderança | Total | Não | Não | Não |
-| Painel do discipulado | Se também for líder | Se também for líder | Próprio | Próprio |
-| Desempenho dos discipulados | Total (regulares) | Própria gerência | Não | Não |
-| Auditoria | Total | Não | Não | Não |
+| Recurso | ADMIN | GERENTE | DISCIPULADOR | CO_LIDER | ESCRITORIO_LISTAGEM_DISCIPULADO |
+| --- | --- | --- | --- | --- | --- |
+| Usuários e perfis | Total | Não | Não | Não | Não |
+| Gerências | Total (inclui `DELETE` sem discipulados) | Própria, leitura | Não | Não | Não |
+| Discipulados | Total | Da gerência | Próprio | Próprio, leitura limitada | Todos os regulares, leitura |
+| Adolescentes — leitura | Total | Da gerência | Próprio | Próprio | Membros dos regulares, leitura |
+| Adolescentes — cadastro/edição/inativação | Total | Da gerência | Próprio | Próprio | Não |
+| Adolescentes — anonimização (`DELETE .../dados-pessoais`) | Total | Não | Não | Não | Não |
+| Adolescentes — transferência | Total | Da gerência (origem e destino) | Se lidera origem e destino | Se lidera origem e destino | Não |
+| Ficha / listagem de famílias | Total | Da gerência | Próprio | Próprio | Não |
+| Encontros e chamada | Total | Da gerência, leitura | Próprio (formação: titular) | Próprio (não lança formação) | Não |
+| Chamada de liderança | Total | Não | Não | Não | Não |
+| Relatório diário / período de frequência | Todos | Gerências ativas próprias (só regular) | Grupos liderados (regular e formação) | Grupos liderados (só regular) | Não |
+| Relatório de chamada de liderança | Total | Não | Não | Não | Não |
+| Painel do discipulado | Se também for líder | Se também for líder | Próprio | Próprio | Não |
+| Desempenho dos discipulados | Total (regulares) | Própria gerência | Não | Não | Não |
+| Auditoria | Total | Não | Não | Não | Não |
 
 Além do perfil, a API valida o vínculo do usuário com o discipulado solicitado.
 
@@ -69,7 +69,7 @@ Os acessos são cumulativos: `GERENTE + DISCIPULADOR` recebe “Minha gerência�
 - Discipulador e co-líder registram encontros realizados, chamadas e visitantes somente nos discipulados em que exercem liderança; o `DISCIPULADOR` também informa a não realização e sua justificativa no próprio grupo. Em formação, somente `ADMIN` e o discipulador titular lançam frequência. `ADMIN` pode executar essas ações em qualquer discipulado ativo. `GET`/`PUT /encontros/{id}/visitantes` lê e grava a quantidade de visitantes avulsos (`quantidade`; leitura sem registro prévio devolve `0`).
 - Gerentes visualizam no painel as não realizações e justificativas dos discipulados da própria gerência, sem permissão de alteração. Os relatórios de frequência (período e diário) incluem encontros `NAO_REALIZADO` com justificativa; os indicadores dos painéis não.
 - Discipulador e co-líder cadastram, atualizam e inativam adolescentes somente no próprio discipulado; gerente na própria gerência; ADMIN com superacesso. Transferências (`POST .../vinculos`): ADMIN global, GERENTE com origem/destino na gerência, ou liderança de origem e destino (RN029). A UI não expõe “Transferir” atualmente.
-- Cada adolescente possui ficha de família 1:1 (RN048). Em `POST /adolescentes`, `familia` é obrigatória para ADMIN/GERENTE; DISCIPULADOR/CO_LIDER podem informar a ficha no body (persistida) ou omiti-la, caso em que nasce como “Não consta” (RN051). `GET`/`PUT /adolescentes/{id}/familia` e `GET /familias` estão disponíveis para todos os perfis no respectivo escopo. A listagem `GET /familias` é paginada; filtros opcionais combinam em **AND** (UC012): `busca` (nome do adolescente ou discipulado, case-insensitive), `situacaoFicha` (`PREENCHIDA` se algum responsável tem nome exatamente diferente de “Não consta”; senão `NAO_CONSTA`), `situacaoIgreja`, `situacaoPais`, um `tipoDesafio` (`FINANCEIRO`/`EMOCIONAL`/`ESPIRITUAL` — flag correspondente verdadeira) e `situacaoIntervencao` (`NAO_CONSTA` = intervenção nula, em branco ou “Não consta” com trim e comparação case-insensitive; `REGISTRADA` = qualquer outro texto).
+- Cada adolescente possui ficha de família 1:1 (RN048). Em `POST /adolescentes`, `familia` é obrigatória para ADMIN/GERENTE; DISCIPULADOR/CO_LIDER podem informar a ficha no body (persistida) ou omiti-la, caso em que nasce como “Não consta” (RN051). `GET`/`PUT /adolescentes/{id}/familia` e `GET /familias` estão disponíveis para ADMIN, GERENTE, DISCIPULADOR e CO_LIDER no respectivo escopo. O perfil `ESCRITORIO_LISTAGEM_DISCIPULADO` não acessa fichas de família. A listagem `GET /familias` é paginada; filtros opcionais combinam em **AND** (UC012): `busca` (nome do adolescente ou discipulado, case-insensitive), `situacaoFicha` (`PREENCHIDA` se algum responsável tem nome exatamente diferente de “Não consta”; senão `NAO_CONSTA`), `situacaoIgreja`, `situacaoPais`, um `tipoDesafio` (`FINANCEIRO`/`EMOCIONAL`/`ESPIRITUAL` — flag correspondente verdadeira) e `situacaoIntervencao` (`NAO_CONSTA` = intervenção nula, em branco ou “Não consta” com trim e comparação case-insensitive; `REGISTRADA` = qualquer outro texto).
 - Um usuário exerce liderança em no máximo um discipulado padrão e em no máximo um discipulado de formação. O acúmulo dos dois tipos é permitido.
 - Chamada de liderança (ADMIN): `GET`/`PUT /chamadas-lideranca?data=` registra presença de discipuladores e co-líderes atuais dos discipulados regulares ativos (formação fora da grade). O `PUT` é parcial e mescla por discipulado (RN056). Uma pessoa só pode constar uma vez por data; conflito de atualização devolve `409` com `conflitos` até `confirmarAtualizacao: true` (RN057). Relatório e Excel: `/relatorios/chamadas-lideranca` (RN058).
 - `DELETE /gerencias/{id}` (ADMIN) remove fisicamente a gerência somente se não houver discipulados associados; caso contrário `409` (RN060).

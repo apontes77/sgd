@@ -274,4 +274,60 @@ describe('gestão de discípulos', () => {
     expect(within(goeSection as HTMLElement).queryByRole('columnheader', { name: 'Estrutura' })).not.toBeInTheDocument()
     expect(within(goeSection as HTMLElement).queryByText('Não deve aparecer')).not.toBeInTheDocument()
   })
+
+  it('no modo somente leitura lista membros sem cadastro, edição ou ficha de família', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('/discipulados')) {
+        return new Response(
+          JSON.stringify({
+            ...emptyPage,
+            content: [
+              {
+                id: 1,
+                nome: 'Alpha',
+                discipuladorNome: 'Maria',
+                faixaEtaria: 'DE_15_MAIS',
+                ativo: true,
+                coLideres: [],
+              },
+            ],
+            totalElements: 1,
+            totalPages: 1,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+      if (url.includes('/adolescentes?')) {
+        return new Response(
+          JSON.stringify({
+            content: [
+              {
+                id: 10,
+                nome: 'Ana',
+                dataNascimento: '2010-01-01',
+                categoria: 'DISCIPULO',
+                anonimizado: false,
+                discipuladoId: 1,
+                ativo: true,
+              },
+            ],
+            page: 0,
+            size: 100,
+            totalElements: 1,
+            totalPages: 1,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+      throw new Error(`Requisição inesperada: ${url}`)
+    })
+
+    render(<AdolescentManagement discipuladoInicial={1} podeEditar={false} podeFamilia={false} />)
+
+    expect(await screen.findByText('Ana')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cadastrar discípulo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ações de Ana' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Ficha de família')).not.toBeInTheDocument()
+  })
 })

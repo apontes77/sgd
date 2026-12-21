@@ -76,6 +76,7 @@ const roleLabel: Record<Perfil, string> = {
   GERENTE: 'Gerente',
   DISCIPULADOR: 'Discipulador',
   CO_LIDER: 'Co-líder',
+  ESCRITORIO_LISTAGEM_DISCIPULADO: 'Escritório — listagem de discipulado',
 }
 
 function sidebarShiftSx(collapsed: boolean, reducedMotion: boolean | null) {
@@ -92,7 +93,7 @@ function sidebarShiftSx(collapsed: boolean, reducedMotion: boolean | null) {
 }
 
 function primaryBottomItems(items: NavItem[]): NavItem[] {
-  const overview = items.find((item) => item.group === 'Início')
+  const overview = items.find((item) => item.group === 'Início') ?? items.find((item) => item.value === 'estrutura')
   const adolescentes = items.find((item) => item.value === 'adolescentes')
   const frequencia = items.find((item) => item.value === 'frequencia')
   const relatorios = items.find((item) => item.value === 'relatorios')
@@ -109,9 +110,13 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
   const isAdmin = currentUser.perfis.includes('ADMIN')
   const isGerente = currentUser.perfis.includes('GERENTE')
   const isDiscipulador = currentUser.perfis.includes('DISCIPULADOR')
-  const podeFamilia = currentUser.perfis.some(
+  const isEscritorioListagem = currentUser.perfis.includes('ESCRITORIO_LISTAGEM_DISCIPULADO')
+  const podeCadastroOperacional = currentUser.perfis.some(
     (perfil) => perfil === 'ADMIN' || perfil === 'GERENTE' || perfil === 'DISCIPULADOR' || perfil === 'CO_LIDER',
   )
+  const podeAdolescentes = podeCadastroOperacional || isEscritorioListagem
+  const podeFamilia = podeCadastroOperacional
+  const estruturaSomenteLeitura = isEscritorioListagem && !isAdmin
   const [lideraFormacao, setLideraFormacao] = useState(isAdmin)
   useEffect(() => {
     if (isAdmin) {
@@ -175,22 +180,24 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
         { value: 'estrutura', label: 'Estrutura', group: 'Cadastros', icon: <AccountTreeRounded /> },
         { value: 'usuarios', label: 'Usuários', group: 'Cadastros', icon: <PeopleAltRounded /> },
       )
-    values.push(
-      {
+    else if (isEscritorioListagem)
+      values.push({ value: 'estrutura', label: 'Estrutura', group: 'Cadastros', icon: <AccountTreeRounded /> })
+    if (podeAdolescentes)
+      values.push({
         value: 'adolescentes',
         label: 'Adolescentes',
         shortLabel: 'Adolescentes',
         group: 'Cadastros',
         icon: <GroupsRounded />,
-      },
-      {
+      })
+    if (podeFamilia)
+      values.push({
         value: 'familias',
         label: 'Famílias',
         shortLabel: 'Famílias',
         group: 'Cadastros',
         icon: <FamilyRestroomRounded />,
-      },
-    )
+      })
     if (currentUser.perfis.some((role) => role === 'ADMIN' || role === 'DISCIPULADOR' || role === 'CO_LIDER'))
       values.push({
         value: 'frequencia',
@@ -215,15 +222,25 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
         group: 'Operações',
         icon: <Diversity3Rounded />,
       })
-    values.push({
-      value: 'relatorios',
-      label: 'Relatórios',
-      shortLabel: 'Relatórios',
-      group: 'Relatórios',
-      icon: <AssessmentRounded />,
-    })
+    if (podeCadastroOperacional)
+      values.push({
+        value: 'relatorios',
+        label: 'Relatórios',
+        shortLabel: 'Relatórios',
+        group: 'Relatórios',
+        icon: <AssessmentRounded />,
+      })
     return values
-  }, [currentUser.perfis, isAdmin, isGerente, podeFrequenciaFormacao])
+  }, [
+    currentUser.perfis,
+    isAdmin,
+    isEscritorioListagem,
+    isGerente,
+    podeAdolescentes,
+    podeCadastroOperacional,
+    podeFamilia,
+    podeFrequenciaFormacao,
+  ])
   const available = useMemo(() => sections.map((item) => item.value), [sections])
   const [section, setSection] = useState<Section>(() => resolveInitialSection(available))
   const [discipuladoFiltro, setDiscipuladoFiltro] = useState<number | undefined>(() => discipuladoIdFromSearch())
@@ -395,7 +412,12 @@ export default function AuthenticatedApp({ currentUser, onLogout }: { currentUse
               {section === 'painel' && <AdminDashboard />}
               {section === 'minha-gerencia' && <ManagerDashboard />}
               {section === 'meu-discipulado' && <LeaderDashboard />}
-              {section === 'estrutura' && <OrganizationManagement onAbrirAdolescentes={abrirAdolescentes} />}
+              {section === 'estrutura' && (
+                <OrganizationManagement
+                  onAbrirAdolescentes={abrirAdolescentes}
+                  somenteLeitura={estruturaSomenteLeitura}
+                />
+              )}
               {section === 'usuarios' && <UserManagement client={userManagementClient} />}
               {section === 'adolescentes' && (
                 <AdolescentManagement

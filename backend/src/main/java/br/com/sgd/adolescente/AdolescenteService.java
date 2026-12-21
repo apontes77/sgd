@@ -176,7 +176,7 @@ public class AdolescenteService {
       List<CategoriaAdolescente> categorias,
       Pageable pageable) {
     if (discipuladoId != null)
-      escopo.exigirLeitura(usuario, discipuladoAtivoOuInativo(discipuladoId));
+      escopo.exigirLeituraCadastro(usuario, discipuladoAtivoOuInativo(discipuladoId));
     Specification<Adolescente> filtro =
         Specification.where(
             ativo == null ? null : (root, query, cb) -> cb.equal(root.get("ativo"), ativo));
@@ -316,6 +316,8 @@ public class AdolescenteService {
         var coLider = d.join("coLideres", JoinType.LEFT);
         acessos.add(cb.equal(coLider.get("id"), usuario.getId()));
       }
+      if (usuario.getPerfis().contains(Role.ESCRITORIO_LISTAGEM_DISCIPULADO))
+        acessos.add(cb.isFalse(d.get("emFormacao")));
       if (acessos.isEmpty()) return cb.disjunction();
       sub.select(v.get("adolescente").get("id"))
           .where(

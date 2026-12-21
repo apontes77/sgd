@@ -388,4 +388,24 @@ describe('estrutura organizacional — co-líderes', () => {
       expect(screen.queryByText('Gerência Norte')).not.toBeInTheDocument()
     })
   })
+
+  it('no modo somente leitura lista discipulados sem ações de edição', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('/usuarios')) throw new Error(`Não deveria listar usuários: ${url}`)
+      if (url.includes('/gerencias?')) return json(page([gerencia]))
+      if (url.includes('/discipulados?')) return json(page([discipulado]))
+      throw new Error(`Requisição inesperada: ${url}`)
+    })
+
+    render(<OrganizationManagement somenteLeitura onAbrirAdolescentes={() => undefined} />)
+
+    expect(await screen.findByText('Luz do mundo')).toBeInTheDocument()
+    expect(screen.getByText('Andressa Eliza', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Novo discipulado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Gerências' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Desempenho dos discipulados' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ações de Luz do mundo' })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/usuarios'))).toBe(false)
+  })
 })

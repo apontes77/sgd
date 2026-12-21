@@ -118,6 +118,34 @@ describe('navegação autenticada', () => {
     expect(screen.getByRole('button', { name: 'Novo discipulado de formação' })).toBeInTheDocument()
   })
 
+  it('restringe o escritório à listagem de discipulados e adolescentes', async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async (input) => {
+      const url = String(input)
+      return new Response(
+        JSON.stringify(url.includes('/discipulados') || url.includes('/gerencias') ? emptyPage : emptyPage),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      )
+    })
+    render(<AuthenticatedApp currentUser={user(['ESCRITORIO_LISTAGEM_DISCIPULADO'])} onLogout={() => undefined} />)
+    expect(screen.getByRole('tab', { name: 'Estrutura' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Adolescentes' })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Famílias' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Relatórios' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Encontros e frequência' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Frequência em formação' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Chamada de liderança' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Visão geral' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Painel' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Usuários' })).not.toBeInTheDocument()
+    expect(await screen.findByText('Consulte os discipulados regulares e seus membros.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Novo discipulado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Desempenho dos discipulados' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Discipulados de formação' })).not.toBeInTheDocument()
+  })
+
   it('oferece visão executiva e painel gerencial ao GERENTE', () => {
     render(<AuthenticatedApp currentUser={user(['GERENTE'])} onLogout={() => undefined} />)
     expect(screen.getByRole('tab', { name: 'Visão geral' })).toBeInTheDocument()

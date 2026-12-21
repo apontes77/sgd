@@ -52,6 +52,8 @@ RN014 - Administradores gerenciam permissões. O `PATCH /usuarios/{id}` permite 
 
 RN015 - Um usuário pode acumular papéis e recebe a união das visões e permissões correspondentes a cada papel. Na edição, o ADMIN envia o conjunto completo de perfis desejado (substituição do conjunto, não incremento opaco).
 
+RN063 - O perfil `ESCRITORIO_LISTAGEM_DISCIPULADO` consulta a listagem de todos os discipulados regulares e os membros desses grupos, em modo somente leitura. Não acessa discipulados de formação, fichas de família, painéis/gráficos, encontros/chamadas, relatórios, usuários nem alterações de cadastro. Combinado com outro perfil, prevalece a união da RN015.
+
 Exemplo:
 
 - Gerente
@@ -79,7 +81,7 @@ RN042 - A categoria `DISCIPULO_GOE` exige motivo do afastamento. Demais categori
 
 RN048 - Cada adolescente possui exatamente uma ficha de família obrigatória (1:1). Contatos familiares (responsáveis, telefones, endereço e demais dados pastorais da ficha) vivem na ficha; campos sem informação usam o texto “Não consta”. Na categoria `DISCIPULO_GOE`, o telefone do próprio adolescente continua obrigatório no cadastro do adolescente, salvo quando marcado explicitamente que não possui telefone (`naoPossuiTelefone`).
 
-RN051 - Leitura e escrita da ficha de família estão disponíveis para todos os perfis no respectivo escopo: ADMIN (qualquer registro), GERENTE (própria gerência), DISCIPULADOR e CO_LIDER (próprio discipulado). No cadastro do adolescente, `familia` no body é persistida quando informada; se omitida, ADMIN/GERENTE recebem erro e discipulador/co-líder recebem automaticamente a ficha com “Não consta”.
+RN051 - Leitura e escrita da ficha de família estão disponíveis para ADMIN (qualquer registro), GERENTE (própria gerência), DISCIPULADOR e CO_LIDER (próprio discipulado). O perfil `ESCRITORIO_LISTAGEM_DISCIPULADO` não lê nem grava ficha de família (RN063). No cadastro do adolescente, `familia` no body é persistida quando informada; se omitida, ADMIN/GERENTE recebem erro e discipulador/co-líder recebem automaticamente a ficha com “Não consta”.
 
 RN049 - A chamada obrigatória de um encontro inclui os adolescentes ativos na categoria `DISCIPULO`. Adolescentes ativos `VISITANTE` e `DISCIPULO_GOE` do discipulado aparecem em seção separada e só geram registro de frequência quando marcados como `PRESENTE`. Omitir ou desmarcar apaga o registro; não se lança `AUSENTE` para GOE ou visitante. Discípulos inativos com frequência já lançada no encontro continuam visíveis/editáveis como registro anterior. Em discipulado de formação a chamada é uma lista simples: todos os membros ativos entram como presença obrigatória (presente/ausente), sem seção de GOE ou visitantes (RN054).
 

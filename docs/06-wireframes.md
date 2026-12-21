@@ -10,14 +10,14 @@ Navegação autenticada: rotas `/app/{seção}` (`frontend/src/app/appNavigation
 | Painel | `/app/painel` | ADMIN |
 | Minha gerência | `/app/minha-gerencia` | GERENTE |
 | Meu discipulado | `/app/meu-discipulado` | DISCIPULADOR, CO_LIDER |
-| Estrutura | `/app/estrutura` | ADMIN |
+| Estrutura | `/app/estrutura` | ADMIN (gestão); ESCRITORIO_LISTAGEM_DISCIPULADO (somente leitura dos regulares) |
 | Usuários | `/app/usuarios` | ADMIN |
-| Adolescentes | `/app/adolescentes` | todos (`?discipuladoId=` opcional) |
-| Famílias | `/app/familias` | todos |
+| Adolescentes | `/app/adolescentes` | ADMIN, GERENTE, DISCIPULADOR, CO_LIDER e ESCRITORIO_LISTAGEM_DISCIPULADO (`?discipuladoId=` opcional) |
+| Famílias | `/app/familias` | ADMIN, GERENTE, DISCIPULADOR, CO_LIDER |
 | Encontros e frequência / Registrar frequência | `/app/frequencia` | ADMIN, DISCIPULADOR, CO_LIDER |
 | Frequência em formação | `/app/frequencia-formacao` | ADMIN; DISCIPULADOR se lidera ≥1 grupo `emFormacao` |
 | Chamada de liderança | `/app/chamada-lideranca` | ADMIN |
-| Relatórios | `/app/relatorios` | todos (abas internas variam por perfil) |
+| Relatórios | `/app/relatorios` | ADMIN, GERENTE, DISCIPULADOR, CO_LIDER (abas internas variam por perfil) |
 
 Público (sem sessão): `/` (login e-mail/senha), `/esqueci-senha`, `/redefinir-senha`. Botões OAuth existem no código (`OAuthLoginButtons`) mas **não** estão montados no login (RN025–RN027).
 
@@ -47,7 +47,7 @@ Público (sem sessão): `/` (login e-mail/senha), `/esqueci-senha`, `/redefinir-
 
 Discipulador e co-líder acessam a mesma visão do próprio grupo. Usuários com papéis acumulados mantêm também seus demais painéis: gerente vê “Minha gerência” e administrador vê “Painel”.
 
-Na área de adolescentes, discipulador e co-líder visualizam somente o próprio grupo nos seletores. A ação **Transferir** não é exposta na UI para nenhum perfil hoje (`podeTransferir` permanece no default `false` em `AdolescentManagement`). A ficha de família (menu Famílias e cadastro do adolescente) está disponível para todos os perfis no respectivo escopo. ADMIN vê **Excluir dados** (anonimização) enquanto `anonimizado` for falso.
+Na área de adolescentes, discipulador e co-líder visualizam somente o próprio grupo nos seletores. A ação **Transferir** não é exposta na UI para nenhum perfil hoje (`podeTransferir` permanece no default `false` em `AdolescentManagement`). A ficha de família (menu Famílias e cadastro do adolescente) está disponível para ADMIN, GERENTE, DISCIPULADOR e CO_LIDER no respectivo escopo. O perfil de escritório lista discipulados e membros sem abrir a ficha. ADMIN vê **Excluir dados** (anonimização) enquanto `anonimizado` for falso.
 
 ---
 

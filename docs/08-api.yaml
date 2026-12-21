@@ -137,7 +137,7 @@ paths:
       tags: [Discipulados]
       summary: Lista discipulados visíveis ao solicitante
       parameters: [ { $ref: '#/components/parameters/Pagina' }, { $ref: '#/components/parameters/TamanhoPagina' }, { name: gerenciaId, in: query, schema: { type: integer, format: int64 } }, { name: ativo, in: query, schema: { type: boolean } }, { name: emFormacao, in: query, schema: { type: boolean } } ]
-      description: ADMIN consulta todos; GERENTE consulta suas gerências; DISCIPULADOR e CO_LIDER consultam o próprio discipulado. Perfis acumulados recebem a união dos escopos.
+      description: ADMIN consulta todos; GERENTE consulta suas gerências; DISCIPULADOR e CO_LIDER consultam o próprio discipulado; ESCRITORIO_LISTAGEM_DISCIPULADO consulta todos os discipulados regulares em leitura. Perfis acumulados recebem a união dos escopos.
       responses: { '200': { $ref: '#/components/responses/PaginaDiscipulados' } }
     post:
       tags: [Discipulados]
@@ -177,6 +177,7 @@ paths:
       tags: [Adolescentes]
       summary: Lista adolescentes por escopo de acesso
       parameters: [ { $ref: '#/components/parameters/Pagina' }, { $ref: '#/components/parameters/TamanhoPagina' }, { name: discipuladoId, in: query, schema: { type: integer, format: int64 } }, { name: ativo, in: query, schema: { type: boolean } }, { name: categoria, in: query, description: 'Filtra por uma ou mais categorias (parâmetro repetível). Ex.: categoria=DISCIPULO&categoria=VISITANTE&categoria=DISCIPULO_GOE. A chamada usa DISCIPULO como obrigatório e VISITANTE/DISCIPULO_GOE como presença opt-in (RN049).', schema: { type: array, items: { type: string, enum: [DISCIPULO, VISITANTE, DISCIPULO_GOE] } }, style: form, explode: true } ]
+      description: ADMIN, GERENTE, DISCIPULADOR e CO_LIDER no respectivo escopo. ESCRITORIO_LISTAGEM_DISCIPULADO lista membros de discipulados regulares, sem escrita e sem ficha de família.
       responses: { '200': { $ref: '#/components/responses/PaginaAdolescentes' } }
     post:
       tags: [Adolescentes]
@@ -542,7 +543,7 @@ components:
     EmailRequest: { type: object, required: [email], properties: { email: { type: string, format: email } } }
     RedefinirSenhaRequest: { type: object, required: [token, novaSenha], properties: { token: { type: string }, novaSenha: { type: string, format: password, minLength: 6, description: Deve conter letra maiúscula, minúscula, número e caractere especial } } }
     SessaoResponse: { type: object, required: [accessToken, refreshToken, usuario], properties: { accessToken: { type: string }, refreshToken: { type: string }, usuario: { $ref: '#/components/schemas/Usuario' } } }
-    Perfil: { type: string, enum: [ADMIN, GERENTE, DISCIPULADOR, CO_LIDER] }
+    Perfil: { type: string, enum: [ADMIN, GERENTE, DISCIPULADOR, CO_LIDER, ESCRITORIO_LISTAGEM_DISCIPULADO] }
     Usuario: { type: object, required: [id, nome, email, ativo, perfis], properties: { id: { type: integer, format: int64 }, nome: { type: string }, email: { type: string, format: email }, ativo: { type: boolean }, perfis: { type: array, items: { $ref: '#/components/schemas/Perfil' } } } }
     CriarUsuarioRequest: { type: object, required: [nome, email, senha, perfis], properties: { nome: { type: string, minLength: 1, maxLength: 120 }, email: { type: string, format: email }, senha: { type: string, format: password, minLength: 12 }, perfis: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Perfil' } } } }
     AtualizarUsuarioRequest: { type: object, properties: { nome: { type: string, minLength: 1, maxLength: 120 }, perfis: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Perfil' } }, ativo: { type: boolean } } }

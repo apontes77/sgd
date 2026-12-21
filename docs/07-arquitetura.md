@@ -135,5 +135,6 @@ Imports entre pastas usam o alias `@/*`.
 | ADMIN | `ExecutiveDashboard` (`escopo=admin`) + `AdminDashboard`; Estrutura → Desempenho | `GET /painel/admin`, `GET /painel/desempenho-discipulados` |
 | GERENTE | `ExecutiveDashboard` (`escopo=gerencia`) + `ManagerDashboard` (inclui desempenho embutido) | `GET /painel/gerencia`, `GET /painel/desempenho-discipulados` |
 | DISCIPULADOR / CO_LIDER | `LeaderDashboard` | `GET /painel/lider` |
+| ESCRITORIO_LISTAGEM_DISCIPULADO | Sem dashboard; Estrutura (somente leitura) e Adolescentes | `GET /discipulados`, `GET /adolescentes` |
 
-Perfis acumulados recebem a união das visões; o painel “Meu discipulado” sempre usa a associação de liderança. Desempenho dos discipulados é exclusivo de ADMIN/GERENTE (RN061).
+Perfis acumulados recebem a união das visões; o painel “Meu discipulado” sempre usa a associação de liderança. Desempenho dos discipulados é exclusivo de ADMIN/GERENTE (RN061). O perfil de escritório não recebe painéis, chamadas, relatórios nem fichas de família (RN063).

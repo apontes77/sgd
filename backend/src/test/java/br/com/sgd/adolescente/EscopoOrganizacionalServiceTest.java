@@ -78,6 +78,24 @@ class EscopoOrganizacionalServiceTest {
   }
 
   @Test
+  void escritorioLeCadastroDeDiscipuladoRegularSemAlterarNemLerFrequencia() {
+    User escritorio = usuario(4L, Role.ESCRITORIO_LISTAGEM_DISCIPULADO);
+    when(discipulado.isEmFormacao()).thenReturn(false);
+    assertThat(service.podeLerCadastro(escritorio, discipulado)).isTrue();
+    assertThat(service.podeLer(escritorio, discipulado)).isFalse();
+    assertThat(service.podeAlterar(escritorio, discipulado)).isFalse();
+    assertThat(service.podeRegistrarFrequencia(escritorio, discipulado)).isFalse();
+  }
+
+  @Test
+  void escritorioNaoLeCadastroDeDiscipuladoDeFormacao() {
+    User escritorio = usuario(4L, Role.ESCRITORIO_LISTAGEM_DISCIPULADO);
+    when(discipulado.isEmFormacao()).thenReturn(true);
+    assertThat(service.podeLerCadastro(escritorio, discipulado)).isFalse();
+    assertThat(service.podeLer(escritorio, discipulado)).isFalse();
+  }
+
+  @Test
   void usuarioForaDoEscopoRecebeForbidden() {
     User outro = usuario(8L, Role.CO_LIDER);
     assertThat(service.podeLer(outro, discipulado)).isFalse();
