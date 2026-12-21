@@ -124,9 +124,10 @@ Imports entre pastas usam o alias `@/*`.
 ### Sessão e armazenamento no navegador
 
 - Tokens: `shared/api/httpClient.ts` persiste `sgd.access-token` e `sgd.refresh-token` em `localStorage` (sobrevive a fechar a aba; necessário em Safari/iOS). Valores antigos em `sessionStorage` são migrados na leitura e removidos.
-- Renovação: em resposta `401`, o client chama `POST /autenticacao/atualizar-token` uma vez; se falhar, dispara `sgd:session-expired` e limpa ambos os storages.
+- Renovação: em resposta `401`, o client chama `POST /autenticacao/atualizar-token` uma vez; se falhar, dispara `sgd:session-expired` e limpa ambos os storages. `App.tsx` escuta o evento, volta ao login e mostra “Sua sessão expirou. Entre de novo.”
 - Preferências locais (não são credenciais): `sgd:sidebar-collapsed`, `sgd:color-mode`.
 - Base da API no bundle: `VITE_API_ORIGIN` → `buildApiBaseUrl` → `{origin}/api/v1`. Em Compose/produção o frontend estático aponta para a origem pública da API.
+- Chamada suja: `useBeforeUnload` + `DiscardChangesDialog` em frequência e chamada de liderança; `AuthenticatedApp` intercepta troca de seção enquanto `chamadaSuja`.
 
 ### Dashboards
 

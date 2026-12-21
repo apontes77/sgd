@@ -1,8 +1,8 @@
 # Plano de cenários Playwright — usabilidade
 
-Aceite da branch `cursor/usabilidade-e2e-f742`. Os testes descrevem o que o usuário final deve ver depois das melhorias. Ainda não há runner Playwright no repositório: este arquivo é o plano, não a suíte executável.
+Aceite das melhorias de usabilidade já em `main` (via #79). Ainda não há runner Playwright no repositório: este arquivo é o plano, não a suíte executável.
 
-Rotas atuais permanecem (`/app/frequencia`, `/app/visao-executiva`, etc.). O que muda é rótulo, confirmação, feedback e busca.
+Rotas permanecem (`/app/frequencia`, `/app/visao-executiva`, etc.). Os cenários cobrem rótulo, confirmação de descarte, feedback de GOE/janela, sessão expirada, busca e Transferir.
 
 ## Como a suíte deve nascer
 

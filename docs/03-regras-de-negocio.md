@@ -121,7 +121,7 @@ RN027 - O sistema deve suportar login Microsoft. Status: idem RN026.
 
 RN028 - Um usuário pode exercer liderança em no máximo um discipulado padrão (como discipulador ou co-líder) e em no máximo um discipulado de formação (somente como discipulador). O acúmulo de um grupo padrão e um de formação é permitido.
 
-RN029 - Transferência via `POST /adolescentes/{id}/vinculos`: encerra o vínculo ativo e cria outro após `dataInicio` do vínculo atual. Autorização na API: `ADMIN` (global), `GERENTE` (origem e destino na própria gerência) ou liderança (`DISCIPULADOR`/`CO_LIDER`) de **origem e destino** (`EscopoOrganizacionalService.exigirAlteracao`). Na prática, líder só consegue mover entre grupos que já lidera (ex.: padrão + formação sob RN028). A UI atual **não** exibe “Transferir” para nenhum perfil (`podeTransferir` permanece no default `false` em `AdolescentManagement`; `AuthenticatedApp` não passa a prop).
+RN029 - Transferência via `POST /adolescentes/{id}/vinculos`: encerra o vínculo ativo e cria outro após `dataInicio` do vínculo atual. Autorização na API: `ADMIN` (global), `GERENTE` (origem e destino na própria gerência) ou liderança (`DISCIPULADOR`/`CO_LIDER`) de **origem e destino** (`EscopoOrganizacionalService.exigirAlteracao`). Na prática, líder só consegue mover entre grupos que já lidera (ex.: padrão + formação sob RN028). Na UI, “Transferir” aparece somente para ADMIN e GERENTE (`podeTransferir` em `AuthenticatedApp`); DISCIPULADOR/CO_LIDER usam a API se precisarem. A transferência **não** gera registro em `auditoria` hoje.
 
 RN030 - Discipulador e co-líder podem consultar o histórico gráfico do próprio discipulado.
 
