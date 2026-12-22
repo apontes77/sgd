@@ -111,7 +111,9 @@ Atalho do monorepo (quando disponível no ambiente do agent): `bash .cursor/skil
 | Listagem de famílias “some” com vários filtros | Filtros de `GET /familias` combinam em AND (UC012) | Remova um filtro por vez; `tipoDesafio` é um valor por request |
 | Adolescente “desaparece” da listagem ativa | Cadastro com `ativo=false` (inativação manual, RN019) | Filtre inativos ou reative via `PATCH`; ausência não inativa sozinha |
 | “Excluir dados” ausente / `403` | Só ADMIN anonimiza (RN062) | Use conta ADMIN; ação some se já `anonimizado` |
-| “Transferir” não aparece em Adolescentes | `AdolescentManagement` usa `podeTransferir=false` (prop não passada em `AuthenticatedApp`) | Esperado hoje; API `POST .../vinculos` segue RN029 |
+| “Transferir” não aparece para discipulador/co-líder | UI liga `podeTransferir` só para ADMIN/GERENTE | Esperado; líderes usam `POST .../vinculos` (RN029) se precisarem |
+| Diálogo “Descartar alterações?” / `beforeunload` | Chamada ou liderança com alterações não salvas | Salve antes de trocar data/seção ou confirme o descarte |
+| Aviso “Sua sessão expirou…” no login | Refresh falhou (`sgd:session-expired`) | Entre de novo; editar o e-mail ou enviar o form limpa o alerta |
 | Login Google/Microsoft ausente | OAuth sem rotas HTTP / botões não montados | Esperado (RN025–027 parciais); use e-mail/senha |
 | Painel do gerente vazio / `404` | Gerência inativa ou mais de uma ativa | Ative exatamente uma gerência para o usuário |
 | Seed/carga remota recusada | Falta `--allow-remote` ou URL sem HTTPS | Siga `scripts/data/README.md` |

@@ -47,7 +47,8 @@ Legenda de status (verificado no código/UI): **feito**, **parcial**, **aberto**
 
 ### Divergências / follow-ups de produto
 
-- Transferência de adolescente: a UI **não** passa `podeTransferir` para `AdolescentManagement` (default `false`). A API aceita `ADMIN`/`GERENTE`/`DISCIPULADOR`/`CO_LIDER` com `exigirAlteracao` em origem e destino (RN029). Decidir se a UI deve expor a ação para ADMIN/GERENTE ou se a API deve restringir líderes. A transferência também **não** gera registro em `auditoria` hoje.
+- Transferência de adolescente (RN029): UI **feita** para ADMIN/GERENTE; API ainda aceita liderança com `exigirAlteracao` em origem e destino (sem botão na UI). Follow-up: restringir a API aos mesmos papéis da UI, se o produto quiser. A transferência **não** gera registro em `auditoria` hoje.
+- Usabilidade da chamada (descarte, sessão expirada, busca, feedback de GOE/janela) — **feito** na UI; plano Playwright em `frontend/e2e/usabilidade.md` ainda **sem** runner.
 - Auditoria UI — **aberto** (consulta só via API; ver UC014).
 - Associação única de liderança (RN028) — **feito** no backend (`exigirLiderancaLivre`); a UI só mostra o erro da API quando há conflito legado.
 - Escopo de adolescentes para discipulador/co-líder — **feito** (seletores e API).

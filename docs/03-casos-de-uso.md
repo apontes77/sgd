@@ -66,14 +66,15 @@ Fluxo:
 1. Selecionar encontro (menu “Frequência” ou “Frequência em formação”, este último só se o ator tiver permissão de UI conforme RN054).
 2. Marcar presença dos discípulos.
 3. Opcionalmente marcar presença de GOE e visitantes cadastrados, somente se comparecerem (não se aplica à formação).
-4. Salvar.
+4. Salvar (sucesso/erro e aviso da janela de 3h ficam junto do botão).
 
 Fluxo alternativo:
 
 - Após o fechamento automático do prazo, somente o administrador modifica a frequência (reverte para realizado e preenche a chamada), mantendo o aviso de não lançamento pelo líder (RN052).
 - Somente o administrador pode excluir a frequência de uma data lançada por engano (RN053).
 - GOE e visitantes não entram como falta quando não marcados (RN049). Em discipulado de formação a chamada é uma lista simples, sem essa subdivisão (RN054).
-- Ao salvar, visitante com três presenças na janela do primeiro vínculo vira discípulo (RN045). Discípulo com quatro faltas nas últimas seis semanas vira Discípulo GOE (RN043). Nenhuma das duas mudanças pede confirmação.
+- Ao salvar, visitante com três presenças na janela do primeiro vínculo vira discípulo (RN045). Discípulo com quatro faltas nas últimas seis semanas vira Discípulo GOE (RN043). Nenhuma das duas mudanças pede confirmação; a UI informa “{nome} foi para GOE por quatro ausências.” e remove o nome da lista de discípulos da chamada.
+- Com a chamada suja, trocar data/discipulado/seção pede “Descartar alterações?”; fechar a aba dispara `beforeunload`. Busca por nome filtra a lista localmente.
 
 ---
 
@@ -136,11 +137,11 @@ Fluxos alternativos:
 ## UC008 - Transferir Adolescente
 
 Ator:
-Administrador, Gerente (escopo da gerência) ou, via API, liderança de origem e destino (RN029)
+Administrador ou Gerente (UI e API, escopo da gerência). Via API, também liderança de origem e destino (RN029).
 
 Fluxo:
 
-1. Selecionar um adolescente com vínculo ativo.
+1. Em Adolescentes, abrir as ações da linha e escolher “Transferir” (visível para ADMIN e GERENTE).
 2. Informar o discipulado de destino e a data de início (`POST /adolescentes/{id}/vinculos`).
 3. Encerrar o vínculo anterior e criar o novo, preservando o histórico.
 
@@ -149,7 +150,7 @@ Fluxo alternativo:
 - Sem permissão de alteração em origem ou destino: `403`.
 - Gerente tenta transferir para discipulado de outra gerência: `403`.
 - Mesmo discipulado ou `dataInicio` inválida: `409`.
-- UI: a ação “Transferir” não é montada para nenhum perfil hoje; use a API diretamente ou habilite `podeTransferir` no app se o produto quiser expor o fluxo.
+- DISCIPULADOR/CO_LIDER: a UI omite “Transferir”; a API continua aceitando se o ator tiver `exigirAlteracao` em origem e destino.
 
 ---
 
@@ -171,6 +172,7 @@ Fluxo alternativo:
 - Se o líder já tiver chamada salva no mesmo dia (outro grupo ou situação diferente), a API responde `409` com `conflitos`; o administrador confirma a atualização (`confirmarAtualizacao`) e a presença anterior nos demais discipulados do dia é removida (RN057).
 - Discipulado inativo ou pessoa que não é líder atual do grupo: `400`.
 - Usuário sem perfil ADMIN: `403`.
+- Com alterações não salvas, trocar de seção pede “Descartar alterações?”; fechar a aba dispara `beforeunload`.
 
 ---
 
