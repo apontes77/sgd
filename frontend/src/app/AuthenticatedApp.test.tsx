@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthenticatedApp from '@/app/AuthenticatedApp'
 import type { Usuario } from '@/shared/api/types'
 import { render } from '@/test/test-utils'
+import { setViewport } from '@/test/viewport'
 
 const emptyPage = { content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 }
 const emptyDashboard = {
@@ -41,24 +42,7 @@ const emptyLeaderDashboard = {
 vi.mock('echarts-for-react', () => ({ default: () => <div data-testid="grafico" /> }))
 
 function mockViewport(width: number) {
-  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width })
-  window.matchMedia = vi.fn().mockImplementation((query: string) => {
-    const min = /min-width:\s*(\d+)/.exec(query)
-    const max = /max-width:\s*([\d.]+)/.exec(query)
-    let matches = false
-    if (min) matches = width >= Number(min[1])
-    if (max) matches = width <= Number(max[1])
-    return {
-      matches,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }
-  })
+  setViewport(width)
 }
 
 describe('navegação autenticada', () => {
