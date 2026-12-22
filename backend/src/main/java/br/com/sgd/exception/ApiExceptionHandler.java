@@ -81,7 +81,7 @@ public class ApiExceptionHandler {
 
   private static String detalheCorpoInvalido(HttpMessageNotReadableException exception) {
     Throwable causa = exception.getMostSpecificCause();
-    if (causa instanceof com.fasterxml.jackson.databind.exc.InvalidFormatException invalid
+    if (causa instanceof tools.jackson.databind.exc.InvalidFormatException invalid
         && invalid.getTargetType() != null
         && invalid.getTargetType().isEnum()) {
       return "Valor inválido para "

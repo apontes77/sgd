@@ -53,7 +53,7 @@ public class GerenciaService {
 
   @Transactional(readOnly = true)
   public Page<Gerencia> list(Sexo sexo, FaixaEtaria faixaEtaria, Pageable pageable) {
-    Specification<Gerencia> filtro = Specification.where(null);
+    Specification<Gerencia> filtro = Specification.unrestricted();
     if (sexo != null) filtro = filtro.and((root, query, cb) -> cb.equal(root.get("sexo"), sexo));
     if (faixaEtaria != null) {
       filtro =

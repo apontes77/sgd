@@ -106,11 +106,10 @@ public class DiscipuladoService {
   @Transactional(readOnly = true)
   public Page<Discipulado> list(
       User usuario, Long gerenciaId, Boolean ativo, Boolean emFormacao, Pageable pageable) {
-    Specification<Discipulado> filtro =
-        Specification.where(
-            gerenciaId == null
-                ? null
-                : (root, query, cb) -> cb.equal(root.get("gerencia").get("id"), gerenciaId));
+    Specification<Discipulado> filtro = Specification.unrestricted();
+    if (gerenciaId != null)
+      filtro =
+          filtro.and((root, query, cb) -> cb.equal(root.get("gerencia").get("id"), gerenciaId));
     if (ativo != null) filtro = filtro.and((root, query, cb) -> cb.equal(root.get("ativo"), ativo));
     if (emFormacao != null)
       filtro = filtro.and((root, query, cb) -> cb.equal(root.get("emFormacao"), emFormacao));
@@ -121,7 +120,7 @@ public class DiscipuladoService {
   }
 
   private Specification<Discipulado> noEscopo(User usuario) {
-    if (usuario.getPerfis().contains(Role.ADMIN)) return null;
+    if (usuario.getPerfis().contains(Role.ADMIN)) return Specification.unrestricted();
     return (root, query, cb) -> {
       query.distinct(true);
       var acessos = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();

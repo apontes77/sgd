@@ -8,12 +8,12 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import br.com.sgd.audit.AuditLog;
 import br.com.sgd.audit.AuditLogRepository;
 import br.com.sgd.organizacao.Discipulado;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class FechamentoFrequenciaJob {
@@ -94,7 +94,7 @@ public class FechamentoFrequenciaJob {
       auditoria.save(
           new AuditLog(
               null, "ENCONTRO", "FECHAMENTO_AUTOMATICO", json.writeValueAsString(detalhes)));
-    } catch (JsonProcessingException ex) {
+    } catch (JacksonException ex) {
       throw new IllegalStateException("Falha ao registrar auditoria do fechamento automático.", ex);
     }
   }

@@ -23,16 +23,14 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.com.sgd.adolescente.Adolescente;
 import br.com.sgd.adolescente.AdolescenteRepository;
@@ -60,6 +58,8 @@ import br.com.sgd.organizacao.Sexo;
 import br.com.sgd.user.Role;
 import br.com.sgd.user.User;
 import br.com.sgd.user.UserRepository;
+
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -730,7 +730,7 @@ class RelatorioFrequenciaHttpTest {
             .andReturn()
             .getResponse()
             .getContentAsString();
-    return json.readTree(response).get("accessToken").asText();
+    return json.readTree(response).get("accessToken").asString();
   }
 
   private static String bearer(String token) {

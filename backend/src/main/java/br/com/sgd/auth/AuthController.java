@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,8 +56,11 @@ public class AuthController {
   }
 
   @GetMapping("/eu")
-  public UserResponse me(org.springframework.security.core.Authentication authentication) {
-    return UserResponse.of((User) authentication.getPrincipal());
+  public UserResponse me(Authentication authentication) {
+    if (authentication.getPrincipal() instanceof User user) {
+      return UserResponse.of(user);
+    }
+    throw new AuthService.InvalidTokenException();
   }
 
   public record LoginRequest(@Email @NotBlank String email, @NotBlank String senha) {}

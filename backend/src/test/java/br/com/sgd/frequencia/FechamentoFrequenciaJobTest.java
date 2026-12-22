@@ -18,10 +18,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import br.com.sgd.audit.AuditLogRepository;
 import br.com.sgd.organizacao.Discipulado;
+
+import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class FechamentoFrequenciaJobTest {
@@ -39,7 +39,9 @@ class FechamentoFrequenciaJobTest {
         Clock.fixed(
             LocalDateTime.of(2026, 7, 20, 3, 20).atZone(PrazoLancamentoFrequencia.ZONE).toInstant(),
             ZoneOffset.UTC);
-    job = new FechamentoFrequenciaJob(encontros, frequencias, auditoria, new ObjectMapper(), clock);
+    job =
+        new FechamentoFrequenciaJob(
+            encontros, frequencias, auditoria, JsonMapper.builder().build(), clock);
     when(discipulado.getId()).thenReturn(10L);
     when(encontros.findAtivosPendentesDeLancamento(any(), eq(SituacaoEncontro.NAO_REALIZADO)))
         .thenAnswer(
