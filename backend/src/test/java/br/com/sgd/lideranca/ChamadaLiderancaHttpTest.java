@@ -14,17 +14,14 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.com.sgd.organizacao.Discipulado;
 import br.com.sgd.organizacao.DiscipuladoRepository;
@@ -35,6 +32,9 @@ import br.com.sgd.organizacao.Sexo;
 import br.com.sgd.user.Role;
 import br.com.sgd.user.User;
 import br.com.sgd.user.UserRepository;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -128,7 +128,7 @@ class ChamadaLiderancaHttpTest {
             .getResponse()
             .getContentAsString();
     JsonNode root = json.readTree(body);
-    assertThat(root.get("observacaoGeral").asText()).isEqualTo("Culto tranquilo");
+    assertThat(root.get("observacaoGeral").asString()).isEqualTo("Culto tranquilo");
     assertThat(root.toString()).contains("PRESENTE").contains("AUSENTE");
   }
 
@@ -191,7 +191,7 @@ class ChamadaLiderancaHttpTest {
         .andExpect(jsonPath("$.observacaoGeral").value("Parcial"));
 
     JsonNode depoisDoSegundo = discipuladoPorNome(consultar(token), "Alpha CL");
-    assertThat(depoisDoSegundo.get("observacao").asText()).isEqualTo("Co-líder faltou");
+    assertThat(depoisDoSegundo.get("observacao").asString()).isEqualTo("Co-líder faltou");
     assertThat(situacao(depoisDoSegundo, lider.getId())).isEqualTo("PRESENTE");
     assertThat(situacao(depoisDoSegundo, coLider.getId())).isEqualTo("AUSENTE");
   }
@@ -239,9 +239,10 @@ class ChamadaLiderancaHttpTest {
     JsonNode grade = consultar(token);
     JsonNode presencaNoBeta = presenca(discipuladoPorNome(grade, "Beta CL"), lider.getId());
     assertThat(presencaNoBeta.get("situacao").isNull()).isTrue();
-    assertThat(presencaNoBeta.get("registroDoDia").get("discipuladoNome").asText())
+    assertThat(presencaNoBeta.get("registroDoDia").get("discipuladoNome").asString())
         .isEqualTo("Alpha CL");
-    assertThat(presencaNoBeta.get("registroDoDia").get("situacao").asText()).isEqualTo("PRESENTE");
+    assertThat(presencaNoBeta.get("registroDoDia").get("situacao").asString())
+        .isEqualTo("PRESENTE");
 
     mvc.perform(
             put("/api/v1/chamadas-lideranca")
@@ -321,7 +322,7 @@ class ChamadaLiderancaHttpTest {
             presenca(discipuladoPorNome(grade, "Alpha CL"), lider.getId())
                 .get("registroDoDia")
                 .get("discipuladoNome")
-                .asText())
+                .asString())
         .isEqualTo("Beta CL");
   }
 
@@ -406,14 +407,14 @@ class ChamadaLiderancaHttpTest {
 
   private static JsonNode discipuladoPorNome(JsonNode root, String nome) {
     for (JsonNode discipulado : root.get("discipulados")) {
-      if (nome.equals(discipulado.get("discipuladoNome").asText())) return discipulado;
+      if (nome.equals(discipulado.get("discipuladoNome").asString())) return discipulado;
     }
     throw new AssertionError("Discipulado não encontrado: " + nome);
   }
 
   private static String situacao(JsonNode discipulado, long usuarioId) {
     JsonNode valor = presenca(discipulado, usuarioId).get("situacao");
-    return valor.isNull() ? null : valor.asText();
+    return valor.isNull() ? null : valor.asString();
   }
 
   private static JsonNode presenca(JsonNode discipulado, long usuarioId) {
@@ -478,7 +479,7 @@ class ChamadaLiderancaHttpTest {
             .andReturn()
             .getResponse()
             .getContentAsString();
-    return json.readTree(response).get("accessToken").asText();
+    return json.readTree(response).get("accessToken").asString();
   }
 
   private static String bearer(String token) {

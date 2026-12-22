@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.mock.http.MockHttpInputMessage;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.sgd.auth.AuthService;
@@ -71,7 +72,9 @@ class ApiExceptionHandlerTest {
   @Test
   void mapsUnreadableBodyAndIllegalArguments() {
     assertProblem(
-        handler.handleUnreadable(new HttpMessageNotReadableException("invalid body")),
+        handler.handleUnreadable(
+            new HttpMessageNotReadableException(
+                "invalid body", new MockHttpInputMessage(new byte[0]))),
         400,
         "corpo");
     assertProblem(
@@ -85,13 +88,12 @@ class ApiExceptionHandlerTest {
   @Test
   void mapsUnreadableBodyWithEnumCause() {
     var cause =
-        com.fasterxml.jackson.databind.exc.InvalidFormatException.from(
-            (com.fasterxml.jackson.core.JsonParser) null,
-            "bad",
-            "CANCELADO",
-            SituacaoEncontro.class);
+        tools.jackson.databind.exc.InvalidFormatException.from(
+            (tools.jackson.core.JsonParser) null, "bad", "CANCELADO", SituacaoEncontro.class);
     assertProblem(
-        handler.handleUnreadable(new HttpMessageNotReadableException("wrap", cause)),
+        handler.handleUnreadable(
+            new HttpMessageNotReadableException(
+                "wrap", cause, new MockHttpInputMessage(new byte[0]))),
         400,
         "SituacaoEncontro");
   }

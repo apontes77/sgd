@@ -22,15 +22,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import br.com.sgd.adolescente.EscopoOrganizacionalService;
 import br.com.sgd.audit.AuditLogRepository;
 import br.com.sgd.organizacao.Discipulado;
 import br.com.sgd.organizacao.DiscipuladoRepository;
 import br.com.sgd.user.Role;
 import br.com.sgd.user.User;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class EncontroServiceTest {
@@ -361,7 +361,7 @@ class EncontroServiceTest {
 
   @Test
   void converteFalhaDeSerializacaoDaAuditoria() throws Exception {
-    when(json.writeValueAsString(any())).thenThrow(new JsonProcessingException("erro") {});
+    when(json.writeValueAsString(any())).thenThrow(new JacksonException("erro") {});
     assertThatThrownBy(() -> service.auditar(usuario(Role.ADMIN), "E", "A", java.util.Map.of()))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("auditoria");

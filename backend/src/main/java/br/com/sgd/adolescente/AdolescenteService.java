@@ -177,9 +177,8 @@ public class AdolescenteService {
       Pageable pageable) {
     if (discipuladoId != null)
       escopo.exigirLeituraCadastro(usuario, discipuladoAtivoOuInativo(discipuladoId));
-    Specification<Adolescente> filtro =
-        Specification.where(
-            ativo == null ? null : (root, query, cb) -> cb.equal(root.get("ativo"), ativo));
+    Specification<Adolescente> filtro = Specification.unrestricted();
+    if (ativo != null) filtro = filtro.and((root, query, cb) -> cb.equal(root.get("ativo"), ativo));
     if (categorias != null && !categorias.isEmpty())
       filtro = filtro.and((root, query, cb) -> root.get("categoria").in(categorias));
     if (discipuladoId != null) filtro = filtro.and(noDiscipulado(discipuladoId));
@@ -302,7 +301,7 @@ public class AdolescenteService {
   }
 
   private Specification<Adolescente> noEscopo(User usuario) {
-    if (usuario.getPerfis().contains(Role.ADMIN)) return null;
+    if (usuario.getPerfis().contains(Role.ADMIN)) return Specification.unrestricted();
     return (root, query, cb) -> {
       var sub = query.subquery(Long.class);
       var v = sub.from(VinculoAdolescenteDiscipulado.class);

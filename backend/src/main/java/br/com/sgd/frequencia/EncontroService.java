@@ -8,14 +8,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import br.com.sgd.adolescente.EscopoOrganizacionalService;
 import br.com.sgd.audit.*;
 import br.com.sgd.organizacao.*;
 import br.com.sgd.user.Role;
 import br.com.sgd.user.User;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @Transactional
@@ -266,7 +266,7 @@ public class EncontroService {
   void auditar(User ator, String entidade, String acao, Object detalhes) {
     try {
       auditoria.save(new AuditLog(ator, entidade, acao, json.writeValueAsString(detalhes)));
-    } catch (JsonProcessingException ex) {
+    } catch (JacksonException ex) {
       throw new IllegalStateException("Falha ao registrar auditoria.", ex);
     }
   }

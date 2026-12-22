@@ -27,12 +27,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import br.com.sgd.auth.AuthService;
 import br.com.sgd.auth.JwtService;
 import br.com.sgd.observability.TraceIds;
 import br.com.sgd.user.UserRepository;
+
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
