@@ -6,11 +6,15 @@ Grupo de adolescentes liderado por um discipulador.
 
 ## Estrutura
 
-Tela administrativa de gerências e discipulados (somente ADMIN no menu). Inclui a aba “Desempenho dos discipulados”. Clicar no nome de um discipulado abre Adolescentes já filtrado (`/app/adolescentes?discipuladoId=`).
+Tela de gerências e discipulados. ADMIN gerencia; o perfil de escritório (`ESCRITORIO_LISTAGEM_DISCIPULADO`) só lista discipulados regulares e membros (RN063 / UC015). A aba “Desempenho dos discipulados” é só ADMIN/GERENTE. Clicar no nome de um discipulado abre Adolescentes já filtrado (`/app/adolescentes?discipuladoId=`).
 
 ## Desempenho dos discipulados
 
 Indicador mensal de presença (encontros realizados) e tamanho do grupo (vínculos vigentes) para discipulados regulares. Disponível para ADMIN (Estrutura) e GERENTE (embutido em Minha gerência). Não inclui discipulados de formação.
+
+## Escritório (listagem de discipulado)
+
+Perfil `ESCRITORIO_LISTAGEM_DISCIPULADO`: consulta somente leitura de discipulados regulares e seus membros. Sem formação, fichas de família, painéis, chamadas, relatórios, usuários ou alterações de cadastro (RN063).
 
 ## Discipulador
 

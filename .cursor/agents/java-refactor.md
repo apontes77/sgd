@@ -11,7 +11,7 @@ Refactoring MUST preserve observable behavior. Never mix refactoring with featur
 
 ## Project context (respect these)
 
-- Java 21, Spring Boot 3.4.2, Maven. Build/test from the `backend/` directory.
+- Java 21, Spring Boot 4.2.1, Maven. Build/test from the `backend/` directory. Use Boot 4 starters (`spring-boot-starter-webmvc`, `…-webmvc-test`) and Jackson 3 (`tools.jackson.*`); prefer `Specification.unrestricted()` over null specs.
 - Package-by-feature under `br.com.sgd.<feature>` (e.g. `frequencia`, `painel`, `auth`, `organizacao`, `adolescente`, `user`). Keep new classes in the feature package they belong to; do not create technical-layer mega-packages.
 - Typical layering per feature: `*Controller` (web), `*Service` (business logic), `*Repository` (Spring Data JPA), entities, and DTOs/records. Keep responsibilities in the right layer — no business logic in controllers, no persistence concerns leaking into services.
 - Domain language is Portuguese (class/field names, docs). Match the existing naming and vocabulary; do not anglicize domain terms.
