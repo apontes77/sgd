@@ -12,10 +12,11 @@
 ## Backend
 
 - Java 21
-- Spring Boot 3
+- Spring Boot 4.2.1 (`spring-boot-starter-webmvc`, não o starter `web` legado)
 - Spring Security (JWT + refresh rotacionado)
 - Spring Data JPA
 - Hibernate
+- Jackson 3 (`tools.jackson.*` para databind; anotações `com.fasterxml.jackson.annotation.*` ainda usadas onde necessário)
 - Spotless, PMD, SpotBugs e JaCoCo
 
 ## Banco
@@ -61,6 +62,13 @@ Pacote-por-domínio em `br.com.sgd`:
 - `user`
 
 Cada pacote de domínio concentra controller, service, repository e entidades relacionadas.
+
+### Convenções pós-Spring Boot 4 (#89)
+
+- Starters de teste: `spring-boot-starter-webmvc-test`, `…-security-test`, `…-data-jpa-test`. Em testes HTTP, `@AutoConfigureMockMvc` vem de `org.springframework.boot.webmvc.test.autoconfigure`.
+- Specifications: use `Specification.unrestricted()` no lugar de `Specification.where(null)` / retornar `null` como “sem filtro”.
+- Jackson 3: `ObjectMapper` / `JsonNode` / `TypeReference` em `tools.jackson.*`; `JsonProcessingException` vira `JacksonException`; em `JsonNode`, preferir `asString()` a `asText()`.
+- `GET /autenticacao/eu` só aceita principal `User`; outro tipo dispara `InvalidTokenException` (tratado como não autenticado).
 
 ### Fluxos operacionais relevantes
 
@@ -117,9 +125,13 @@ Organização por feature em `frontend/src`:
   - `lideranca` (`LeadershipAttendance`)
   - `dashboards` (visão executiva admin/gerência, líder, detalhe; gerência embute desempenho)
   - `relatorios`
-- `test/` — setup do Vitest
+- `test/` — setup do Vitest (`setup.ts`), utilitários (`test-utils`) e `viewport.ts`
 
 Imports entre pastas usam o alias `@/*`.
+
+### Viewport nos testes Vitest (jsdom 31)
+
+jsdom 31 avalia media queries CSS contra a tela interna (`1024×768` por padrão). Trocar só `window.innerWidth` / `matchMedia` **não** atualiza estilos calculados. Use `setViewport(width)` / `resetViewport()` de `frontend/src/test/viewport.ts` (o setup já reseta após cada teste). Exemplo: `AuthenticatedApp.test.tsx` mocka mobile/desktop via esse helper.
 
 ### Sessão e armazenamento no navegador
 

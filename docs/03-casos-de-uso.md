@@ -257,25 +257,6 @@ Fluxo alternativo:
 
 ---
 
-## UC015 - Consultar listagem de discipulados no escritório
-
-Ator:
-Escritório (`ESCRITORIO_LISTAGEM_DISCIPULADO`)
-
-Fluxo:
-
-1. Autenticar com o perfil de escritório.
-2. Abrir Estrutura e consultar os discipulados regulares.
-3. Abrir um discipulado e ver quem faz parte do grupo em Adolescentes.
-
-Fluxo alternativo:
-
-- Discipulado de formação: o grupo não aparece na listagem; `GET /adolescentes?discipuladoId=` de formação responde `403`.
-- Fichas de família, gráficos, chamadas, relatórios e qualquer escrita: a UI omite essas áreas e a API responde `403`.
-- Perfil acumulado com outro papel: recebe também as visões desse outro papel (RN015).
-
----
-
 ## UC014 - Consultar auditoria
 
 Ator:
@@ -300,3 +281,22 @@ Exemplo:
 curl -sS -H "Authorization: Bearer $TOKEN" \
   'http://localhost:8080/api/v1/auditoria?entidade=ADOLESCENTE&page=0&size=20'
 ```
+
+---
+
+## UC015 - Consultar listagem de discipulados no escritório
+
+Ator:
+Escritório (`ESCRITORIO_LISTAGEM_DISCIPULADO`)
+
+Fluxo:
+
+1. Autenticar com o perfil de escritório.
+2. Abrir Estrutura e consultar os discipulados regulares.
+3. Abrir um discipulado e ver quem faz parte do grupo em Adolescentes.
+
+Fluxo alternativo:
+
+- Discipulado de formação: o grupo não aparece na listagem; `GET /adolescentes?discipuladoId=` de formação responde `403`.
+- Fichas de família, gráficos, chamadas, relatórios e qualquer escrita: a UI omite essas áreas e a API responde `403`.
+- Perfil acumulado com outro papel: recebe também as visões desse outro papel (RN015).

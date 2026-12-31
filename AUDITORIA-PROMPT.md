@@ -6,10 +6,10 @@ Nesta tarefa você **não altera** código de produção, **não** executa Flywa
 
 ## Contexto fixo
 
-- `backend/`: Java 21, Spring Boot 3, Spring Security (JWT + refresh rotacionado), JPA, Flyway em produção, pacotes em `br.com.sgd`.
-- `frontend/`: React 18, TypeScript, Vite, Material UI, Vitest. API em `{VITE_API_ORIGIN}/api/v1`.
+- `backend/`: Java 21, Spring Boot 4.2.x (`spring-boot-starter-webmvc`), Spring Security (JWT + refresh rotacionado), JPA, Jackson 3 (`tools.jackson.*`), Flyway em produção, pacotes em `br.com.sgd`.
+- `frontend/`: React 18, TypeScript, Vite, Material UI, Vitest (jsdom 31; viewports via `frontend/src/test/viewport.ts`). API em `{VITE_API_ORIGIN}/api/v1`.
 - Banco de produção/local: PostgreSQL. Testes de backend: **H2 em memória** (`backend/src/test/resources/application-test.yml`: Flyway desligado, `ddl-auto: create-drop`). Isso **não** é o banco de produção.
-- Papéis: `ADMIN`, `GERENTE`, `DISCIPULADOR`, `CO_LIDER`. A autorização de verdade está no backend (`EscopoOrganizacionalService` e controllers). O frontend só esconde menu.
+- Papéis: `ADMIN`, `GERENTE`, `DISCIPULADOR`, `CO_LIDER`, `ESCRITORIO_LISTAGEM_DISCIPULADO`. A autorização de verdade está no backend (`EscopoOrganizacionalService` e controllers). O frontend só esconde menu.
 - Regras: `docs/03-regras-de-negocio.md`. Contrato: `docs/08-api.yaml`. Decisões: `REVIEW.md`. Jobs e saúde: `docs/observability.md`. Deploy: `docs/deploy-render.md`.
 - **Não existe** checkout, assinatura, gateway de pagamento, webhook de pagamento, Supabase nem RLS. Se um item desta lista aparecer, marque **não aplicável** e siga. Não invente achado.
 

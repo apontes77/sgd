@@ -4,7 +4,7 @@ Monorepo do SGD: API Java/Spring, frontend React e documentação em `docs/`.
 
 ## Estrutura
 
-- `backend/`: API Java 21 (Spring Boot, Flyway, JPA, Security/JWT).
+- `backend/`: API Java 21 (Spring Boot 4.2.x, Flyway, JPA, Security/JWT).
 - `frontend/`: React + TypeScript + Vite + Material UI.
 - `docs/`: regras de negócio, modelo, OpenAPI e operação.
 - `scripts/`: seed de testes e carga de estrutura organizacional.
@@ -123,5 +123,8 @@ Atalho do monorepo (quando disponível no ambiente do agent): `bash .cursor/skil
 | `/api/health` UP mas readiness DOWN | Health simples não consulta o Postgres | Use `/actuator/health/readiness` |
 | API não sobe / “esqueci a senha” falha | Sem perfil `local`/`test`, falta `MAIL_FROM`, `PASSWORD_RESET_FRONTEND_URL` ou SMTP | Preencha as variáveis do `.env.example` ou rode com `-Dspring-boot.run.profiles=local` e leia o token no log |
 | Auditoria “não aparece” no menu | Sem tela; só `GET /api/v1/auditoria` (ADMIN) | Ver UC014 e [docs/08-api.md](docs/08-api.md) |
+| Compile/teste backend quebra após puxar `main` | Spring Boot 4.2 + Jackson 3 (#89) | Starters `webmvc`/`webmvc-test`; imports `tools.jackson.*`; `Specification.unrestricted()`; `@AutoConfigureMockMvc` em `boot.webmvc.test.autoconfigure` — ver [arquitetura](docs/07-arquitetura.md) |
+| Teste Vitest falha em breakpoint MUI / sidebar | jsdom 31 usa tela 1024×768; `innerWidth` sozinho não basta | Use `setViewport` / `resetViewport` de `frontend/src/test/viewport.ts` |
+| Escritório não vê formação / famílias / painéis | Perfil `ESCRITORIO_LISTAGEM_DISCIPULADO` é só leitura de regulares (RN063) | Esperado; use ADMIN/GERENTE/líder conforme o caso |
 
 Documentação funcional completa em `docs/` (visão, glossário, regras, casos de uso, modelo e arquitetura). Jobs e saúde: [observability.md](docs/observability.md).
