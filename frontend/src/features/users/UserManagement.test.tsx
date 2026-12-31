@@ -151,10 +151,8 @@ describe('gestão de usuários', () => {
 
 function createClient(page = emptyPage) {
   return {
-    list: vi.fn().mockResolvedValue(page),
-    create: vi.fn(),
-    update: vi.fn(),
-  } satisfies {
-    [Key in keyof UserManagementClient]: ReturnType<typeof vi.fn>
+    list: vi.fn<UserManagementClient['list']>().mockResolvedValue(page),
+    create: vi.fn<UserManagementClient['create']>(),
+    update: vi.fn<UserManagementClient['update']>(),
   }
 }
