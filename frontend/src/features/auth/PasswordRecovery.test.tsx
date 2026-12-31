@@ -7,8 +7,8 @@ import { render } from '@/test/test-utils'
 
 function clientStub(overrides: Partial<PasswordRecoveryClient> = {}): PasswordRecoveryClient {
   return {
-    request: vi.fn().mockResolvedValue(undefined),
-    reset: vi.fn().mockResolvedValue(undefined),
+    request: vi.fn<PasswordRecoveryClient['request']>().mockResolvedValue(undefined),
+    reset: vi.fn<PasswordRecoveryClient['reset']>().mockResolvedValue(undefined),
     ...overrides,
   }
 }
